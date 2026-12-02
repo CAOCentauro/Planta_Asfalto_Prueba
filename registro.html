@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" href="icono.png">
+<link rel="apple-touch-icon" href="icono.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F7931E">
+<title>Registro de planta</title>
+<style>
+:root{--bg:#f3f3f0;--card:#fff;--bd:#d9d9d3;--text:#1a1a1a;--muted:#66665f;--amb:#d97706;--amb-bg:#fff6e5;
+  --ok:#15803d;--ok-bg:#eaf8ef;--warn:#9a4a06;--warn-bg:#fff1dc;--err:#b91c1c;--err-bg:#fdeaea;--in:#fbfbf9}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0b0b;--card:#151515;--bd:#2c2c2c;--text:#e8e8e8;--muted:#8d8d86;--amb:#f59e0b;--amb-bg:#2a1f08;
+  --ok:#4ade80;--ok-bg:#0f2417;--warn:#fbbf24;--warn-bg:#2a2108;--err:#f87171;--err-bg:#2a1010;--in:#0f0f0f}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.4;padding-bottom:130px}
+header{background:var(--card);border-bottom:3px solid var(--amb);padding:12px 16px;position:sticky;top:0;z-index:10}
+header .in{max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:17px}
+header small{display:block;color:var(--muted);font-size:12px}
+main{max-width:560px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px}
+.card h2{font-size:16px;margin-bottom:10px}
+.card h2 .u{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;font-size:17px;padding:10px 11px;border:1px solid var(--bd);border-radius:8px;background:var(--in);color:var(--text);min-width:0}
+textarea{min-height:90px;resize:vertical;font-size:16px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--amb);outline-offset:0;border-color:var(--amb)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.f{margin-bottom:10px}
+.hint{font-size:12px;color:var(--muted);margin:-2px 0 10px}
+.res{margin-top:10px;padding:8px 10px;border-radius:8px;font-size:14px;background:var(--bg)}
+.res:empty{display:none}
+.res.ok{background:var(--ok-bg);color:var(--ok)}
+.res.warn{background:var(--warn-bg);color:var(--warn)}
+.res.err{background:var(--err-bg);color:var(--err)}
+.res b{font-variant-numeric:tabular-nums}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--text);margin-top:8px;cursor:pointer}
+.chk input{width:22px;height:22px;flex-shrink:0;accent-color:var(--amb)}
+.item{border-top:1px dashed var(--bd);padding-top:10px;margin-top:10px}
+.item:first-child{border-top:none;padding-top:0;margin-top:0}
+.irow{display:grid;grid-template-columns:1fr 96px 44px;gap:8px;align-items:end}
+.irow2{display:grid;grid-template-columns:1fr 96px;gap:8px;margin-top:8px}
+.btn{font:inherit;font-size:16px;font-weight:600;padding:12px 16px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--text);cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn.p{background:var(--amb);border-color:var(--amb);color:#000;flex:1}
+.btn.sm{font-size:14px;padding:8px 12px}
+.btn.x{padding:10px 0;width:44px;color:var(--err);font-size:18px;line-height:1}
+.btn.add{width:100%;margin-top:10px;border-style:dashed;color:var(--amb)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:10}
+.bar .in{max-width:560px;margin:0 auto;display:flex;gap:8px}
+.banner{padding:10px 12px;border-radius:8px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.banner:empty{display:none}
+.banner.warn{background:var(--warn-bg);color:var(--warn)}
+.banner.ok{background:var(--ok-bg);color:var(--ok)}
+.banner.err{background:var(--err-bg);color:var(--err)}
+details.card summary{font-size:15px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+details.card summary::after{content:'▾';color:var(--muted)}
+details[open].card summary{margin-bottom:10px}
+.tot{font-size:14px;color:var(--muted);margin-top:10px}
+.tot b{color:var(--text)}
+.dis{opacity:.45;pointer-events:none}
+.msg{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;padding:12px 14px;border-radius:10px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:20;display:none}
+.msg.on{display:block}
+@media (max-width:360px){.g3{grid-template-columns:1fr 1fr}.g3>div:last-child{grid-column:1/-1}}
+.oculto{display:none !important}
+.g2t{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lnk{background:none;border:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;padding:8px 0 0}
+textarea.nota{min-height:60px;margin-top:8px;font-size:15px}
+/* PESTAÑAS Registro / Compras */
+.tabs{max-width:560px;margin:10px auto 0;padding:0 12px;display:flex;gap:6px}
+.tabs button{flex:1;font:inherit;font-size:15px;font-weight:600;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--muted);cursor:pointer}
+.tabs button.on{border-color:var(--amb);background:var(--amb-bg);color:var(--amb);box-shadow:inset 0 0 0 1px var(--amb)}
+/* COMPRAS */
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.op{font:inherit;font-size:15px;font-weight:600;padding:12px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--in);color:var(--text);cursor:pointer}
+.op.on{border-color:var(--amb);background:var(--amb-bg);color:var(--amb);box-shadow:inset 0 0 0 1px var(--amb)}
+.calc{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px}
+.calc span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.calc .big{font-size:18px;font-weight:700;padding-top:6px;border-top:1px solid var(--bd);margin-top:4px}
+.hist div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--bd);font-size:14px}
+.hist div:first-child{border-top:none}
+.hist b{color:var(--amb)}
+/* VIAJES DE MATERIAL */
+.vrow{display:grid;grid-template-columns:1fr 80px 44px;gap:8px;align-items:end}
+.vrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.vrango{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+/* CORREGIR */
+.kit{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}
+.kit:first-of-type{border-top:none;padding-top:0}
+.kit .t{min-width:0}
+.kit .t b{display:block;font-size:15px;overflow-wrap:anywhere}
+.kit .t small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.kbtn{display:inline-flex;align-items:center;gap:6px;flex:none}
+.kfondo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.kdlg{background:var(--card);border-radius:12px;padding:16px;width:100%;max-width:520px;max-height:calc(100vh - 24px);overflow:auto}
+.kdlg h2{font-size:17px;margin-bottom:2px}
+@media (min-width:600px){.kfondo{align-items:center}}
+</style>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<header><div class="in">
+  <div><h1 id="h-tit">Registro de planta</h1><small id="h-op">—</small></div>
+  <div style="display:flex;gap:6px">
+    <button class="btn sm" id="b-nuevo" onclick="nuevoActual()" title="Borrar todo y empezar de nuevo">Nuevo</button>
+  </div>
+</div></header>
+
+<!-- Pestañas: se muestran solo si el perfil tiene más de una -->
+<nav class="tabs oculto" id="tabs">
+  <button data-t="registro" onclick="verTab('registro')">Registro diario</button>
+  <button data-t="compras" onclick="verTab('compras')">Compras</button>
+  <button data-t="corregir" onclick="verTab('corregir')">Corregir</button>
+</nav>
+
+<main id="t-registro" class="oculto">
+  <div class="banner" id="pend"></div>
+
+  <!-- FECHA -->
+  <div class="card">
+    <h2>Fecha <span class="u">un registro por día; al enviar pasa al día siguiente</span></h2>
+    <input type="date" id="fecha">
+  </div>
+
+  <!-- PRODUCCIÓN -->
+  <div class="card">
+    <h2>Producción <span class="u">toneladas aproximadas · el peso de báscula se captura en oficina</span></h2>
+    <div id="clientes"></div>
+    <button class="btn add" id="add-cli" onclick="addCliente()">+ Agregar otro cliente</button>
+    <label class="chk"><input type="checkbox" id="sinprod"> Este día no hubo producción</label>
+    <div class="tot" id="tot-tons"></div>
+  </div>
+
+  <!-- COMPRAS -->
+  <div class="card">
+    <h2>Combustible comprado <span class="u">lo que se cargó / compró ese día</span></h2>
+    <div id="compras"></div>
+  </div>
+
+  <!-- TANQUES -->
+  <div id="tanques"></div>
+
+  <!-- OTROS USOS -->
+  <div class="card">
+    <h2>Otros usos de combustible <span class="u">camión, generador para pintar, lavar cadena, mecheros…</span></h2>
+    <div id="otros"></div>
+    <button class="btn add" onclick="addOtro()">+ Agregar otro uso</button>
+  </div>
+
+  <!-- CUADRE -->
+  <div class="card" id="cuadre-card">
+    <h2>Cuadre de combustible</h2>
+    <div id="cuadre"></div>
+  </div>
+
+  <!-- MATERIAL QUE ENTRÓ -->
+  <div class="card">
+    <h2>Material que entró <span class="u">viajes de arena y grava que llegaron ese día (la oficina captura los folios)</span></h2>
+    <div id="agregados"></div>
+  </div>
+
+  <!-- OBSERVACIONES -->
+  <div class="card">
+    <h2>Observaciones</h2>
+    <textarea id="obs" placeholder="Fallas, pedido que no se completó, el payloader estuvo acomodando material, etc."></textarea>
+  </div>
+</main>
+
+<!-- COMPRAS: facturas que se agregan a Entradas_Material -->
+<main id="t-compras" class="oculto">
+  <div class="card">
+    <h2>¿Qué se compró?</h2>
+    <div class="ops" id="c-insumos"></div>
+  </div>
+  <!-- Viajes de arena / grava desde un Excel (como el control de agregados) → Agregados_Movimientos -->
+  <div class="card">
+    <h2>Viajes de arena y grava en Excel <span class="u">columnas FOLIO, FECHA, MATERIAL, PLACA, M3 y CHOFER, como el control de agregados. Se puede subir el mismo archivo otra vez: los folios que ya estaban no se repiten.</span></h2>
+    <input type="file" id="c-xls" accept=".xlsx,.xls" class="oculto" onchange="Compras.leerExcel(this.files[0]); this.value = ''">
+    <button class="btn sm" type="button" onclick="document.getElementById('c-xls').click()">Subir Excel</button>
+    <div id="c-xls-res"></div>
+  </div>
+  <!-- Viajes de arena / grava (uno por folio) → Agregados_Movimientos -->
+  <div class="card oculto" id="c-viajes-card">
+    <h2>Viajes <span class="u">uno por folio del ticket · escribe el folio y presiona Enter para el siguiente: la placa, el chofer y los m³ se copian del renglón de arriba</span></h2>
+    <datalist id="dl-placas"></datalist><datalist id="dl-choferes"></datalist>
+    <div class="g2 f">
+      <div><label>Fecha en que llegaron</label><input type="date" id="c-vfecha"></div>
+      <div><label>Procedencia / proveedor</label><input id="c-vproc" placeholder="opcional"></div>
+    </div>
+    <details class="f"><summary style="font-size:13px;color:var(--muted);cursor:pointer">Si los folios van seguidos, agrégalos de una vez</summary>
+    <div class="vrango" style="margin-top:6px">
+      <input id="c-vdel" inputmode="numeric" placeholder="Del folio">
+      <input id="c-val" inputmode="numeric" placeholder="Al folio">
+      <button class="btn sm" type="button" onclick="Compras.rangoViajes()">Agregar</button>
+    </div></details>
+    <div id="c-vlista"></div>
+    <button class="btn add" type="button" onclick="Compras.addViaje()">+ Agregar viaje</button>
+    <div class="f" style="margin-top:10px"><label>Notas</label><textarea id="c-vnota" placeholder="opcional"></textarea></div>
+    <div class="res" id="c-vtot"></div>
+  </div>
+  <div class="card c-fac">
+    <h2>Datos de la factura</h2>
+    <div class="g2 f">
+      <div><label>Fecha de la factura o entrega</label><input type="date" id="c-fecha"></div>
+      <div><label>Litros</label><input id="c-cantidad" inputmode="decimal" placeholder="Ej. 31130"></div>
+    </div>
+    <div class="g2 f">
+      <div><label>Proveedor</label><input id="c-proveedor" list="dl-prov" placeholder="Escribe o elige"></div>
+      <div><label>Folio de factura</label><input id="c-factura" placeholder="opcional"></div>
+    </div>
+  </div>
+  <div class="card c-fac">
+    <h2>Precio <span class="u">como viene en la factura</span></h2>
+    <div class="g2 f">
+      <div><label>Precio por litro ($)</label><input id="c-precio" inputmode="decimal" placeholder="Ej. 13.95"></div>
+      <div><label>IVA</label>
+        <select id="c-iva">
+          <option value="sin">No lleva IVA</option>
+          <option value="mas">Precio sin IVA (+16%)</option>
+          <option value="incl">El precio ya incluye IVA</option>
+        </select></div>
+    </div>
+    <div class="g2 f">
+      <div><label>Flete total ($)</label><input id="c-flete" inputmode="decimal" placeholder="0 si no hubo"></div>
+      <div><label>Total de la factura ($)</label><input id="c-total_fac" inputmode="decimal" placeholder="para comprobar"></div>
+    </div>
+    <div class="f"><label>Notas</label><textarea id="c-notas" placeholder="Ej. llegó en 2 pipas, faltó firma, etc."></textarea></div>
+  </div>
+  <div class="card c-fac">
+    <h2>Así se va a guardar</h2>
+    <div class="calc" id="c-calc"></div>
+    <div class="res" id="c-cmp"></div>
+  </div>
+  <div class="card oculto" id="c-hist-card">
+    <h2>Guardadas en este equipo</h2>
+    <div class="hist" id="c-hist"></div>
+  </div>
+</main>
+
+<!-- CORREGIR: lo registrado hace menos de 4 días (Corregir.gs) -->
+<main id="t-corregir" class="oculto">
+  <div class="card">
+    <h2>Corregir registros <span class="u" id="k-sub">Solo lo que se registró hace menos de 4 días. Cada cambio pide el motivo y queda anotado.</span></h2>
+    <button class="btn sm" type="button" onclick="Corregir.cargar()">Actualizar</button>
+    <div class="res" id="k-estado"></div>
+  </div>
+  <div id="k-lista" style="display:flex;flex-direction:column;gap:12px"></div>
+</main>
+
+<div class="kfondo oculto" id="k-dlg" onclick="if (event.target === this) Corregir.cerrar()">
+  <div class="kdlg" role="dialog" aria-modal="true" aria-labelledby="k-dtit">
+    <h2 id="k-dtit">Corregir</h2>
+    <div class="hint" id="k-dsub"></div>
+    <div id="k-campos"></div>
+    <div class="f"><label for="k-motivo">Motivo del cambio</label>
+      <textarea id="k-motivo" class="nota" placeholder="Ej. el operador puso mal las toneladas; según la báscula fueron 148.55"></textarea></div>
+    <div class="res" id="k-derr"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn" type="button" onclick="Corregir.cerrar()">Cancelar</button>
+      <button class="btn p" type="button" id="k-guardar" onclick="Corregir.guardar()">Guardar cambio</button>
+    </div>
+  </div>
+</div>
+
+<div class="msg" id="msg"></div>
+
+<div class="bar oculto" id="bar-registro"><div class="in">
+  <button class="btn" onclick="copiarTexto()">Copiar texto</button>
+  <button class="btn p" id="btn-send" onclick="enviar()">Enviar registro</button>
+</div></div>
+<div class="bar oculto" id="bar-compras"><div class="in">
+  <button class="btn p" id="c-send" onclick="Compras.enviar()">Guardar compra</button>
+</div></div>
+
+<datalist id="dl-clientes">
+  <option value="JONATHAN SOTO"><option value="CARLOS MENDOZA"><option value="CALPULALPAN"><option value="INTERNO">
+</datalist>
+<datalist id="dl-usos">
+  <option value="Camión International blanco"><option value="Generador para pintar"><option value="Lavar cadena"><option value="Destapar tubería"><option value="Mecheros"><option value="Limpieza"><option value="Calentar asfalto">
+</datalist>
+<datalist id="dl-mezclas">
+  <option value="Concreto Asfáltico">
+</datalist>
+<datalist id="dl-prov">
+  <option value="Ekbe">
+</datalist>
+
+<script src="sesion.js"></script>
+<script>
+// ══════════════════════════════════════════
+//  CONFIGURACIÓN
+// ══════════════════════════════════════════
+// El operador captura a ciegas: esta página no puede leer nada del Sheets (ni cierres anteriores
+// ni rendimientos esperados). El seguimiento contra la producción pasada se revisa en el dashboard.
+const MEZCLA_DEF = 'Concreto Asfáltico';   // se puede borrar y escribir otra
+
+// Mismo catálogo que Cat_Recipientes. cmMax: tabla Cat_Tabla_cm_L (250 L en 43 cm)
+const TANQUES = [
+  { key:'asfalto',    nombre:'Asfalto',                       insumo:'CEMENTO ASFALTICO',   uso:'GENERAL',          unidad:'L',   cap:124000 },
+  { key:'alterno',    nombre:'Combustible alterno',           insumo:'COMBUSTIBLE ALTERNO', uso:'GENERAL',          unidad:'L',   cap:40000 },
+  { key:'gen_grande', nombre:'Generador diésel',              insumo:'DIESEL',              uso:'GENERADOR GRANDE', unidad:'pct', cap:500 },
+  { key:'quemador',   nombre:'Quemador',                      insumo:'DIESEL',              uso:'QUEMADOR',         unidad:'L',   cap:480 },
+  { key:'gen_chico',  nombre:'Generador amarillo (gasolina)', insumo:'GASOLINA',            uso:'GENERADOR CHICO',  unidad:'pct', cap:45 },
+  { key:'payloader',  nombre:'Payloader',                     insumo:'DIESEL',              uso:'PAYLOADER',        unidad:'cm',  cap:250, cmMax:43 },
+  // Almacén: lo que se queda guardado en la planta. No es consumo; solo entra al cuadre
+  { key:'bid_diesel',   nombre:'Diésel guardado (bidones)',   insumo:'DIESEL',   uso:'BIDONES', unidad:'L', cap:1000, almacen:true },
+  { key:'bid_gasolina', nombre:'Gasolina guardada (bidones)', insumo:'GASOLINA', uso:'BIDONES', unidad:'L', cap:1000, almacen:true },
+];
+const COMPRAS = [
+  { key:'diesel',   nombre:'Diésel',   insumo:'DIESEL' },
+  { key:'gasolina', nombre:'Gasolina', insumo:'GASOLINA' },
+];
+const INSUMOS_OTROS = ['DIESEL', 'GASOLINA', 'COMBUSTIBLE ALTERNO'];
+// Agregados: la lista sale de Agregados_Materiales (solo nombre y m³ por viaje); sin señal se usa la última guardada
+const AGR_DEF = [{ material:'ARENA', m3_por_viaje:14 }, { material:'GRAVA 3/4', m3_por_viaje:14 }];
+let AGR_CAT = AGR_DEF;
+const UNI_TXT = { L:'litros', pct:'% del tanque', cm:'cm en varilla' };
+const UNI_CORTA = { L:' L', pct:'%', cm:' cm' };
+
+// ── Almacenamiento local (con try/catch: puede fallar en modo privado) ──
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('reg_'+k); return v ? JSON.parse(v) : d; } catch(e) { return d; } },
+  set(k, v) { try { localStorage.setItem('reg_'+k, JSON.stringify(v)); } catch(e) {} },
+  del(k)    { try { localStorage.removeItem('reg_'+k); } catch(e) {} },
+};
+
+let ID = null;                       // id del registro en curso (evita duplicados al reintentar)
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+// Acepta "32 070", "32,070", "55%", "0,5"
+function num(s) {
+  s = String(s ?? '').trim().replace(/\s+/g, '').replace(/%$/, '');
+  if (!s) return null;
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
+  else s = s.replace(',', '.');
+  const v = parseFloat(s);
+  return isFinite(v) ? v : null;
+}
+const fmt  = (v, d=1) => v==null ? '—' : new Intl.NumberFormat('es-MX', { maximumFractionDigits:d }).format(v);
+const iso  = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const hoy  = () => iso(new Date());
+const diaSig = f => { const d = new Date(f+'T12:00:00'); d.setDate(d.getDate()+1); return iso(d); };
+const fCorta = f => { if (!f) return ''; const d = new Date(f+'T12:00:00'); return d.toLocaleDateString('es-MX', { weekday:'long', day:'numeric', month:'long' }); };
+const nuevoId = () => 'R-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toL(t, v) {
+  if (v == null) return null;
+  if (t.unidad === 'pct') return v * t.cap / 100;
+  if (t.unidad === 'cm')  return v * t.cap / t.cmMax;
+  return v;
+}
+
+// ══════════════════════════════════════════
+//  CONSTRUCCIÓN DE LA PANTALLA
+// ══════════════════════════════════════════
+function construir() {
+  $('#compras').innerHTML = COMPRAS.map(c => `
+    <div class="g2 f">
+      <div><label>${c.nombre} (L)</label><input id="compra-${c.key}" inputmode="decimal"></div>
+      <div><label>Precio por litro (si lo sabes)</label><input id="precio-${c.key}" inputmode="decimal" placeholder="$"></div>
+    </div>`).join('');
+
+  $('#tanques').innerHTML = TANQUES.map(t => `
+    <div class="card" data-t="${t.key}">
+      <h2>${t.nombre} <span class="u">${t.almacen ? 'litros que hay guardados en la planta, fuera de los tanques'
+        : UNI_TXT[t.unidad] + (t.unidad!=='L' ? ` · tanque de ${fmt(t.cap,0)} L` : '')}</span></h2>
+      ${t.almacen ? `
+      <div class="g2t">
+        <div><label>Al empezar el día</label><input data-k="inicio" inputmode="decimal"></div>
+        <div><label>Al terminar el día</label><input data-k="termino" inputmode="decimal"></div>
+      </div>` : `
+      <div class="g3">
+        <div><label>Inicio</label><input data-k="inicio" inputmode="decimal"></div>
+        <div><label>Término</label><input data-k="termino" inputmode="decimal"></div>
+        <div><label>Le cargó (L)</label><input data-k="sumi" inputmode="decimal"></div>
+      </div>
+      <label class="chk" data-k="antes-wrap" style="display:none"><input type="checkbox" data-k="antes"> La carga fue <b>antes</b> de medir el inicio</label>`}
+      <button type="button" class="lnk" data-k="nota-btn">+ Nota</button>
+      <textarea class="nota oculto" data-k="nota" placeholder="Ej. se usó para pruebas del mantenimiento, incluye la descarga de la pipa…"></textarea>
+      <div class="res" data-k="res"></div>
+    </div>`).join('');
+
+  // Una fila por material: si no llegó, se deja vacío
+  $('#agregados').innerHTML = AGR_CAT.map((m, i) => `
+    <div class="g2t" data-agr="${esc(m.material)}" style="${i ? 'margin-top:10px' : ''}">
+      <div><label>${esc(m.material)} · viajes</label><input data-k="viajes" inputmode="numeric"></div>
+      <div><label>m³ por viaje</label><input data-k="m3" inputmode="decimal" value="${m.m3_por_viaje}"></div>
+    </div>`).join('') + '<div class="res" id="agr-res"></div>';
+
+  // "+ Nota" abre el cuadro solo cuando hay algo que explicar
+  $('#tanques').addEventListener('click', e => {
+    const b = e.target.closest('[data-k=nota-btn]'); if (!b) return;
+    const ta = b.parentNode.querySelector('[data-k=nota]');
+    verNota(b.parentNode, true); ta.focus();
+  });
+
+  $('#t-registro').addEventListener('input', alCambiar);
+  $('#t-registro').addEventListener('change', alCambiar);
+}
+
+function addCliente(p = {}) {
+  const el = document.createElement('div');
+  el.className = 'item';
+  el.innerHTML = `
+    <div class="irow">
+      <div><label>Cliente</label><input data-k="cliente" list="dl-clientes" autocapitalize="characters" placeholder="Escribe o elige"></div>
+      <div><label>Ton (aprox.)</label><input data-k="tons" inputmode="decimal"></div>
+      <button class="btn x" type="button" title="Quitar">✕</button>
+    </div>
+    <div class="irow2">
+      <div><label>Mezcla</label><input data-k="mezcla" list="dl-mezclas" placeholder="Escribe o elige"></div>
+      <div><label>Pedido (ton)</label><input data-k="pedido" inputmode="decimal" placeholder="opcional"></div>
+    </div>`;
+  el.querySelector('[data-k=cliente]').value = p.cliente || '';
+  el.querySelector('[data-k=tons]').value    = p.tons_real ?? '';
+  el.querySelector('[data-k=pedido]').value  = p.tons_pedido ?? '';
+  el.querySelector('[data-k=mezcla]').value  = p.mezcla || MEZCLA_DEF;
+  el.querySelector('.btn.x').onclick = () => { el.remove(); if (!$$('#clientes .item').length) addCliente(); alCambiar(); };
+  $('#clientes').appendChild(el);
+}
+
+function addOtro(o = {}) {
+  const el = document.createElement('div');
+  el.className = 'item';
+  el.innerHTML = `
+    <div class="f"><label>¿Para qué se usó?</label><input data-k="desc" list="dl-usos"></div>
+    <div class="irow">
+      <div><label>Combustible</label><select data-k="insumo">${INSUMOS_OTROS.map(i => `<option value="${i}">${i[0]+i.slice(1).toLowerCase()}</option>`).join('')}</select></div>
+      <div><label>Litros</label><input data-k="litros" inputmode="decimal"></div>
+      <button class="btn x" type="button" title="Quitar">✕</button>
+    </div>`;
+  el.querySelector('[data-k=desc]').value   = o.descripcion || '';
+  el.querySelector('[data-k=litros]').value = o.litros ?? '';
+  if (o.insumo) el.querySelector('[data-k=insumo]').value = o.insumo;
+  el.querySelector('.btn.x').onclick = () => { el.remove(); alCambiar(); };
+  $('#otros').appendChild(el);
+}
+
+// ══════════════════════════════════════════
+//  LEER / LLENAR EL FORMULARIO
+// ══════════════════════════════════════════
+function recolectar() {
+  const producciones = $('#sinprod').checked ? [] : $$('#clientes .item').map(el => ({
+    cliente:     el.querySelector('[data-k=cliente]').value.trim().toUpperCase(),
+    tons_real:   num(el.querySelector('[data-k=tons]').value),
+    tons_pedido: num(el.querySelector('[data-k=pedido]').value),
+    mezcla:      el.querySelector('[data-k=mezcla]').value.trim(),
+  })).filter(p => p.cliente || p.tons_real != null);
+  const tonsTotal = producciones.reduce((s,p) => s + (p.tons_real || 0), 0);
+
+  const tanques = TANQUES.map(t => {
+    const card = $(`[data-t=${t.key}]`);
+    const inicio  = num(card.querySelector('[data-k=inicio]').value);
+    const termino = num(card.querySelector('[data-k=termino]').value);
+    const nota    = card.querySelector('[data-k=nota]').value.trim();
+    const inicio_L = toL(t, inicio), termino_L = toL(t, termino);
+    if (t.almacen) {
+      // + guardó / − sacó para usarlo en los tanques
+      const cambio_L = inicio_L != null && termino_L != null ? termino_L - inicio_L : null;
+      return { insumo:t.insumo, uso:t.uso, unidad:t.unidad, almacen:true, inicio, termino, suministro_L:null, suministro_antes:false,
+               inicio_L, termino_L, consumo_L:null, cambio_L, nota };
+    }
+    const sumi    = num(card.querySelector('[data-k=sumi]').value);
+    const antes   = card.querySelector('[data-k=antes]').checked && !!sumi;
+    const consumo_L = inicio_L != null && termino_L != null ? inicio_L + (antes ? 0 : (sumi || 0)) - termino_L : null;
+    return { insumo:t.insumo, uso:t.uso, unidad:t.unidad, inicio, termino, suministro_L:sumi, suministro_antes:antes,
+             inicio_L, termino_L, consumo_L, nota };
+  }).filter(t => t.inicio != null || t.termino != null || t.suministro_L != null || t.nota);
+
+  return {
+    id: ID,
+    fecha: $('#fecha').value,
+    operador: SES?.nombre || '',
+    sin_produccion: $('#sinprod').checked,
+    producciones, tons_total: tonsTotal,
+    compras: COMPRAS.map(c => ({ insumo:c.insumo, litros:num($('#compra-'+c.key).value), precio_L:num($('#precio-'+c.key).value) }))
+                    .filter(c => c.litros),
+    tanques,
+    otros_usos: $$('#otros .item').map(el => ({
+      insumo:      el.querySelector('[data-k=insumo]').value,
+      descripcion: el.querySelector('[data-k=desc]').value.trim(),
+      litros:      num(el.querySelector('[data-k=litros]').value),
+    })).filter(o => o.descripcion || o.litros),
+    agregados: $$('#agregados [data-agr]').map(el => ({
+      material: el.dataset.agr,
+      viajes:   num(el.querySelector('[data-k=viajes]').value),
+      m3_viaje: num(el.querySelector('[data-k=m3]').value),
+    })).filter(a => a.viajes),
+    observaciones: $('#obs').value.trim(),
+    creado: new Date().toISOString(),
+    version: 4,
+  };
+}
+
+function verNota(card, abrir) {
+  card.querySelector('[data-k=nota]').classList.toggle('oculto', !abrir);
+  card.querySelector('[data-k=nota-btn]').classList.toggle('oculto', abrir);
+}
+
+function llenar(r) {
+  ID = r.id || nuevoId();
+  $('#fecha').value = r.fecha || hoy();
+  $('#sinprod').checked = !!r.sin_produccion;
+  $('#clientes').innerHTML = '';
+  (r.producciones?.length ? r.producciones : [{}]).forEach(addCliente);
+  COMPRAS.forEach(c => {
+    const x = (r.compras || []).find(k => k.insumo === c.insumo) || {};
+    $('#compra-'+c.key).value = x.litros ?? '';
+    $('#precio-'+c.key).value = x.precio_L ?? '';
+  });
+  TANQUES.forEach(t => {
+    const card = $(`[data-t=${t.key}]`);
+    const x = (r.tanques || []).find(k => k.insumo === t.insumo && k.uso === t.uso) || {};
+    card.querySelector('[data-k=inicio]').value  = x.inicio ?? '';
+    card.querySelector('[data-k=termino]').value = x.termino ?? '';
+    card.querySelector('[data-k=nota]').value    = x.nota || '';
+    verNota(card, !!x.nota);
+    if (t.almacen) return;
+    card.querySelector('[data-k=sumi]').value    = x.suministro_L ?? '';
+    card.querySelector('[data-k=antes]').checked = !!x.suministro_antes;
+  });
+  $('#otros').innerHTML = '';
+  (r.otros_usos || []).forEach(addOtro);
+  $$('#agregados [data-agr]').forEach(el => {
+    const a = (r.agregados || []).find(x => x.material === el.dataset.agr);
+    const m = AGR_CAT.find(x => x.material === el.dataset.agr);
+    el.querySelector('[data-k=viajes]').value = a?.viajes ?? '';
+    el.querySelector('[data-k=m3]').value     = a?.m3_viaje ?? m?.m3_por_viaje ?? 14;
+  });
+  $('#obs').value = r.observaciones || '';
+  alCambiar();
+}
+
+// ══════════════════════════════════════════
+//  REVISIÓN (solo con lo que él mismo anotó)
+// ══════════════════════════════════════════
+function revisar(r) {
+  const errores = [], avisos = [], porTanque = {};
+
+  if (!r.fecha) errores.push('Falta la fecha');
+  else if (r.fecha > hoy()) errores.push('La fecha es de un día que todavía no pasa');
+  if (!r.sin_produccion) {
+    if (!r.producciones.length) errores.push('Anota la producción o marca "Este día no hubo producción"');
+    r.producciones.forEach(p => {
+      if (!p.cliente)          errores.push('Falta el nombre de un cliente');
+      if (p.tons_real == null) errores.push(`Faltan las toneladas de ${p.cliente || 'un cliente'}`);
+    });
+  }
+
+  TANQUES.forEach(t => {
+    const x = r.tanques.find(k => k.insumo === t.insumo && k.uso === t.uso);
+    const msg = []; let nivel = 'ok';
+    const sube = n => { if (n === 'err' || (n === 'warn' && nivel === 'ok')) nivel = n; };
+    if (!x) { porTanque[t.key] = null; return; }
+
+    const lim = t.unidad === 'pct' ? 100 : t.unidad === 'cm' ? t.cmMax : t.cap;
+    [['inicio', x.inicio], ['término', x.termino]].forEach(([n, v]) => {
+      if (v != null && (v < 0 || v > lim)) { msg.push(`El ${n} (${fmt(v)}) está fuera del tanque (máx. ${fmt(lim,0)}${UNI_CORTA[t.unidad]})`); sube('err'); }
+    });
+    if ((x.inicio == null) !== (x.termino == null)) {
+      msg.push(x.inicio == null ? 'Falta el inicio' : 'Falta el término'); sube('err');
+    }
+    if (!t.almacen && x.consumo_L != null && x.consumo_L < -0.5) {
+      msg.push('El término es mayor que el inicio + lo que se cargó. Revisa las lecturas.'); sube('warn');
+    }
+    porTanque[t.key] = { x, msg, nivel };
+    errores.push(...(nivel === 'err' ? msg.map(m => `${t.nombre}: ${m}`) : []));
+    avisos.push(...(nivel === 'warn' ? msg.map(m => `${t.nombre}: ${m}`) : []));
+  });
+
+  r.otros_usos.forEach(o => { if (!o.litros) errores.push(`Faltan los litros de "${o.descripcion || 'otro uso'}"`); });
+  r.agregados.forEach(a => {
+    if (!(a.viajes > 0 && a.viajes <= 200 && Number.isInteger(a.viajes))) errores.push(`${a.material}: los viajes deben ser un número entero`);
+    if (!(a.m3_viaje > 0 && a.m3_viaje <= 60)) errores.push(`${a.material}: revisa los m³ por viaje`);
+  });
+
+  // Cuadre: lo comprado contra lo repartido en tanques y otros usos, más lo que se guardó (o se sacó) de bidones
+  const cuadre = COMPRAS.map(c => {
+    const comprado = r.compras.find(k => k.insumo === c.insumo)?.litros || 0;
+    const tanques  = r.tanques.filter(k => k.insumo === c.insumo).reduce((s,k) => s + (k.suministro_L || 0), 0);
+    const otros    = r.otros_usos.filter(o => o.insumo === c.insumo).reduce((s,o) => s + (o.litros || 0), 0);
+    const guardado = r.tanques.filter(k => k.insumo === c.insumo && k.almacen).reduce((s,k) => s + (k.cambio_L || 0), 0);
+    return { ...c, comprado, repartido: tanques + otros, guardado, dif: comprado - tanques - otros - guardado };
+  }).filter(c => c.comprado || c.repartido || c.guardado);
+  cuadre.filter(c => Math.abs(c.dif) > 0.5).forEach(c => avisos.push(
+    c.dif > 0 ? `${c.nombre}: hay ${fmt(c.dif)} L comprados que no están repartidos ni guardados`
+              : `${c.nombre}: se repartieron ${fmt(-c.dif)} L más de lo comprado y de lo que salió de bidones`));
+
+  return { errores, avisos, porTanque, cuadre };
+}
+
+function alCambiar() {
+  const r = recolectar();
+  const rv = revisar(r);
+
+  $('#clientes').classList.toggle('dis', r.sin_produccion);
+  $('#add-cli').classList.toggle('dis', r.sin_produccion);
+  $('#tot-tons').innerHTML = r.sin_produccion ? 'Sin producción' :
+    r.producciones.length > 1 ? `Total: <b>${fmt(r.tons_total, 2)} ton</b>` : '';
+
+  TANQUES.forEach(t => {
+    const card = $(`[data-t=${t.key}]`);
+    if (!t.almacen) card.querySelector('[data-k=antes-wrap]').style.display = num(card.querySelector('[data-k=sumi]').value) ? '' : 'none';
+
+    const res = card.querySelector('[data-k=res]');
+    const p = rv.porTanque[t.key];
+    if (!p) { res.className = 'res'; res.innerHTML = ''; return; }
+    const x = p.x;
+    let linea = '';
+    if (t.almacen) {
+      if (x.cambio_L != null) linea = Math.abs(x.cambio_L) <= 0.5 ? 'Quedó igual'
+        : x.cambio_L > 0 ? `Se guardaron <b>${fmt(x.cambio_L)} L</b>` : `Se sacaron <b>${fmt(-x.cambio_L)} L</b>`;
+    } else if (x.consumo_L != null) {
+      linea = `Consumo: <b>${fmt(x.consumo_L)} L</b>`;
+      if (t.unidad !== 'L') linea += `<br><span style="opacity:.8">${fmt(x.inicio_L)} L → ${fmt(x.termino_L)} L</span>`;
+    }
+    res.className = 'res ' + (p.nivel === 'ok' ? (linea ? 'ok' : '') : p.nivel);
+    res.innerHTML = [linea, ...p.msg].filter(Boolean).join('<br>');
+  });
+
+  const ar = $('#agr-res');
+  ar.className = r.agregados.length ? 'res ok' : 'res';
+  ar.innerHTML = r.agregados.map(a => `${esc(a.material)}: <b>${fmt(a.viajes, 0)} viaje${a.viajes === 1 ? '' : 's'}</b> · ${fmt(a.viajes * (a.m3_viaje || 0))} m³`).join('<br>');
+
+  $('#cuadre-card').style.display = rv.cuadre.length ? '' : 'none';
+  $('#cuadre').innerHTML = rv.cuadre.map(c => {
+    const ok = Math.abs(c.dif) <= 0.5;
+    const bid = Math.abs(c.guardado) > 0.5 ? ` · ${c.guardado > 0 ? 'guardado' : 'sacado de bidones'} <b>${fmt(Math.abs(c.guardado))} L</b>` : '';
+    return `<div class="res ${ok ? 'ok' : 'warn'}">${c.nombre}: comprado <b>${fmt(c.comprado)} L</b> · repartido <b>${fmt(c.repartido)} L</b>${bid}
+      ${ok ? ' ✓' : `<br>${c.dif > 0 ? `Faltan ${fmt(c.dif)} L por anotar (¿en qué se usaron o se guardaron en bidones?)` : `Se anotaron ${fmt(-c.dif)} L más de lo comprado (¿salieron de bidones?)`}`}</div>`;
+  }).join('');
+
+  LS.set('borrador', r);
+}
+
+// ══════════════════════════════════════════
+//  TEXTO PARA WHATSAPP (respaldo)
+// ══════════════════════════════════════════
+function textoReporte(r) {
+  const L = [];
+  L.push(`Registro ${fCorta(r.fecha)}${r.operador ? ' · ' + r.operador : ''}`);
+  if (r.sin_produccion) L.push('Sin producción');
+  r.producciones.forEach(p => L.push(`Producción aprox. ${fmt(p.tons_real, 2)} ton ${p.cliente}${p.tons_pedido ? ` (pedido ${fmt(p.tons_pedido, 2)})` : ''} · ${p.mezcla}`));
+  r.compras.forEach(c => L.push(`Compra ${c.insumo.toLowerCase()} ${fmt(c.litros)} L${c.precio_L ? ` a $${fmt(c.precio_L, 2)}` : ''}`));
+  r.tanques.forEach(x => {
+    const t = TANQUES.find(k => k.insumo === x.insumo && k.uso === x.uso);
+    L.push('', t.nombre);
+    if (x.inicio != null)  L.push(`Inicio ${fmt(x.inicio)}${UNI_CORTA[t.unidad]}${t.unidad!=='L' ? ` (${fmt(x.inicio_L)} L)` : ''}`);
+    if (x.termino != null) L.push(`Término ${fmt(x.termino)}${UNI_CORTA[t.unidad]}${t.unidad!=='L' ? ` (${fmt(x.termino_L)} L)` : ''}`);
+    if (x.suministro_L)    L.push(`Cargó ${fmt(x.suministro_L)} L${x.suministro_antes ? ' (antes del inicio)' : ''}`);
+    if (x.consumo_L != null) L.push(`Consumo ${fmt(x.consumo_L)} L`);
+    if (x.cambio_L != null && Math.abs(x.cambio_L) > 0.5) L.push(`${x.cambio_L > 0 ? 'Guardó' : 'Sacó'} ${fmt(Math.abs(x.cambio_L))} L`);
+    if (x.nota) L.push(`Nota: ${x.nota}`);
+  });
+  if (r.otros_usos.length) { L.push('', 'Otros usos'); r.otros_usos.forEach(o => L.push(`${fmt(o.litros)} L ${o.insumo.toLowerCase()} — ${o.descripcion}`)); }
+  if (r.agregados.length) { L.push('', 'Material que entró'); r.agregados.forEach(a => L.push(`${fmt(a.viajes, 0)} viajes de ${a.material} (${fmt(a.m3_viaje)} m³ c/u)`)); }
+  if (r.observaciones) L.push('', 'Observaciones', r.observaciones);
+  return L.join('\n');
+}
+
+async function copiarTexto() {
+  const t = textoReporte(recolectar());
+  try { await navigator.clipboard.writeText(t); aviso('Texto copiado. Pégalo en WhatsApp.', 'ok'); }
+  catch(e) { prompt('Copia este texto:', t); }
+}
+
+// ══════════════════════════════════════════
+//  ENVÍO
+// ══════════════════════════════════════════
+// La sesión (sesion.js) lleva el token; quién envía lo decide el servidor
+const api = payload => Sesion.api(payload);
+let SES = null;
+
+async function enviar() {
+  const r  = recolectar();
+  const rv = revisar(r);
+  if (rv.errores.length) return aviso('Corrige antes de enviar:<br>• ' + rv.errores.join('<br>• '), 'err', 8000);
+  if (rv.avisos.length && !confirm('Revisa estos avisos:\n\n• ' + rv.avisos.join('\n• ') + '\n\n¿Enviar de todos modos?')) return;
+  if (!confirm(`¿Enviar el registro del ${fCorta(r.fecha)}?\nYa no se puede cambiar después de enviarlo.`)) return;
+
+  const btn = $('#btn-send');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    await api({ action:'reporte', reporte:r, resumen:textoReporte(r) });
+    aviso(`✓ Registro del ${fCorta(r.fecha)} enviado`, 'ok');
+    siguienteDia(r.fecha);
+  } catch(e) {
+    if (e.servidor) { aviso('No se pudo guardar: ' + e.message, 'err', 8000); }
+    else {
+      // Sin señal: se guarda en el teléfono y se reintenta solo
+      const pend = LS.get('pendientes', []).filter(p => p.reporte.id !== r.id);
+      pend.push({ reporte:r, resumen:textoReporte(r) });
+      LS.set('pendientes', pend);
+      aviso((navigator.onLine ? 'No se pudo conectar con el servidor.' : 'Sin señal.') +
+            ' El registro quedó guardado en el teléfono y se volverá a enviar solo.', 'warn', 7000);
+      siguienteDia(r.fecha);
+    }
+  } finally {
+    btn.disabled = false; btn.textContent = 'Enviar registro';
+    pintarPendientes();
+  }
+}
+
+async function reintentarPendientes() {
+  const pend = LS.get('pendientes', []);
+  if (!pend.length) return;
+  const quedan = [];
+  for (const p of pend) {
+    try { await api({ action:'reporte', reporte:p.reporte, resumen:p.resumen }); }
+    catch(e) { quedan.push(p); }
+  }
+  LS.set('pendientes', quedan);
+  pintarPendientes();
+  if (quedan.length < pend.length) aviso(`✓ ${pend.length - quedan.length} registro(s) pendiente(s) enviado(s)`, 'ok');
+}
+
+function pintarPendientes() {
+  const n = LS.get('pendientes', []).length;
+  const el = $('#pend');
+  el.className = n ? 'banner warn' : 'banner';
+  el.innerHTML = n ? `<span>${n} registro${n>1?'s':''} sin enviar</span><button class="btn sm" onclick="reintentarPendientes()">Reintentar</button>` : '';
+}
+
+// ══════════════════════════════════════════
+//  UI GENERAL
+// ══════════════════════════════════════════
+let msgTimer;
+function aviso(html, tipo = 'ok', ms = 4000) {
+  const el = $('#msg');
+  el.className = `msg on banner ${tipo}`;
+  el.innerHTML = html;
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => el.className = 'msg', ms);
+  el.onclick = () => el.className = 'msg';
+}
+
+function nuevoReporte(preguntar) {
+  if (preguntar && !confirm('¿Borrar lo capturado y empezar de nuevo?')) return;
+  LS.del('borrador');
+  llenar({ fecha: hoy() });
+  window.scrollTo(0, 0);
+}
+// Después de enviar: formulario limpio con el día siguiente (sin pasar de hoy)
+function siguienteDia(fecha) {
+  LS.del('borrador');
+  const sig = diaSig(fecha);
+  llenar({ fecha: sig > hoy() ? hoy() : sig });
+  window.scrollTo(0, 0);
+}
+
+// ══════════════════════════════════════════
+//  COMPRAS (facturas → Entradas_Material; solo agrega, no lee el Sheets)
+// ══════════════════════════════════════════
+const Compras = (() => {
+  const INSUMOS = [
+    { v:'CEMENTO ASFALTICO',   n:'Asfalto' },
+    { v:'COMBUSTIBLE ALTERNO', n:'Combustible alterno' },
+    { v:'DIESEL',              n:'Diésel' },
+    { v:'GASOLINA',            n:'Gasolina' },
+  ];
+  const IVA = 0.16;
+  const LSc = {
+    get(k, d) { try { const v = localStorage.getItem('cmp_'+k); return v ? JSON.parse(v) : d; } catch(e) { return d; } },
+    set(k, v) { try { localStorage.setItem('cmp_'+k, JSON.stringify(v)); } catch(e) {} },
+  };
+  let INSUMO = '', ID = null;
+
+  const q = id => document.getElementById('c-' + id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const numP  = s => num(String(s ?? '').replace(/\$/g, ''));         // como num(), aceptando "$"
+  const money = (v, d=2) => v==null ? '—' : '$' + new Intl.NumberFormat('es-MX', { minimumFractionDigits:d, maximumFractionDigits:d }).format(v);
+  const fLarga = f => f ? new Date(f+'T12:00:00').toLocaleDateString('es-MX', { day:'numeric', month:'long', year:'numeric' }) : '';
+  const nuevoId = () => 'C-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  const nombreInsumo = v => INSUMOS.find(i => i.v === v)?.n || AGR_CAT.find(m => m.material === v)?.material || v;
+  const esAgr = v => AGR_CAT.some(m => m.material === v);
+
+  function init() {
+    // Arena, grava…: no llevan factura aquí; se capturan los viajes (uno por folio)
+    const agr = AGR_CAT.map(m => ({ v:m.material, n:m.material[0] + m.material.slice(1).toLowerCase() }));
+    q('insumos').innerHTML = [...INSUMOS, ...agr].map(i => `<button type="button" class="op" data-v="${esc(i.v)}">${esc(i.n)}</button>`).join('');
+    q('insumos').addEventListener('click', e => {
+      const b = e.target.closest('.op'); if (!b) return;
+      INSUMO = b.dataset.v; pintarInsumo(); calcular();
+    });
+    $('#t-compras').addEventListener('input', calcular);
+    $('#t-compras').addEventListener('change', calcular);
+    q('vlista').addEventListener('click', e => {
+      const b = e.target.closest('.btn.x'); if (!b) return;
+      b.closest('.item').remove(); calcular();
+    });
+    // Escoger el chofer pone la placa de su camión ese día; escoger la placa pone a su chofer (si el chofer
+    // está vacío o se puso solo). Lo que se escribe a mano se respeta.
+    q('vlista').addEventListener('input', e => {
+      const k = e.target.dataset.k;
+      if (k === 'chofer' || k === 'placa') { delete e.target.dataset.auto; autoVj(e.target.closest('.item'), k); }
+    });
+    q('vfecha').addEventListener('change', () => $$('#c-vlista .item').forEach(it => {
+      if (it.querySelector('[data-k=placa]').dataset.auto) autoVj(it, 'chofer');
+      else if (it.querySelector('[data-k=chofer]').dataset.auto) autoVj(it, 'placa');
+    }));
+    // Enter en el folio: al siguiente renglón (o uno nuevo con la placa, chofer y m³ de este)
+    q('vlista').addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.target.dataset.k !== 'folio') return;
+      e.preventDefault();
+      const items = $$('#c-vlista .item'), i = items.indexOf(e.target.closest('.item'));
+      const sig = items[i + 1] || addViaje();
+      sig.querySelector('[data-k=folio]').focus();
+    });
+    limpiar(false);
+    pintarHist();
+  }
+  function pintarInsumo() {
+    q('insumos').querySelectorAll('.op').forEach(b => b.classList.toggle('on', b.dataset.v === INSUMO));
+    const agr = esAgr(INSUMO);
+    $$('#t-compras .c-fac').forEach(el => el.classList.toggle('oculto', agr));
+    q('viajes-card').classList.toggle('oculto', !agr);
+    q('send').textContent = agr ? 'Guardar viajes' : 'Guardar compra';
+    if (agr) {
+      const m3 = AGR_CAT.find(m => m.material === INSUMO)?.m3_por_viaje || 14;
+      $$('#c-vlista [data-k=m3]').forEach(i => { if (!i.dataset.tocado) i.value = m3; });
+      if (!$$('#c-vlista .item').length) addViaje();
+    }
+  }
+
+  // ── Viajes de material ──
+  function addViaje(v = {}) {
+    const ant = $$('#c-vlista .item').pop();                     // placa y chofer se repiten casi siempre
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `
+      <div class="vrow">
+        <div><label>Folio</label><input data-k="folio" inputmode="numeric"></div>
+        <div><label>m³</label><input data-k="m3" inputmode="decimal"></div>
+        <button class="btn x" type="button" title="Quitar">✕</button>
+      </div>
+      <div class="vrow2">
+        <div><label>Placa</label><input data-k="placa" list="dl-placas" autocomplete="off" autocapitalize="characters" placeholder="escoge o escribe"></div>
+        <div><label>Chofer</label><input data-k="chofer" list="dl-choferes" autocomplete="off" autocapitalize="characters" placeholder="escoge o escribe"></div>
+      </div>`;
+    const m3 = el.querySelector('[data-k=m3]');
+    el.querySelector('[data-k=folio]').value  = v.folio ?? '';
+    const m3Ant = ant?.querySelector('[data-k=m3]');
+    m3.value = v.m3 ?? (m3Ant?.dataset.tocado ? m3Ant.value : AGR_CAT.find(m => m.material === INSUMO)?.m3_por_viaje ?? 14);
+    if (v.m3 == null && m3Ant?.dataset.tocado) m3.dataset.tocado = '1';
+    m3.addEventListener('input', () => m3.dataset.tocado = '1');
+    // Lo copiado de arriba cuenta como puesto solo: si en este renglón se cambia la placa, cambia el chofer (y al revés)
+    ['placa', 'chofer'].forEach(k => {
+      const x = el.querySelector(`[data-k=${k}]`), arriba = ant?.querySelector(`[data-k=${k}]`).value ?? '';
+      x.value = v[k] ?? arriba;
+      if (v[k] == null && arriba) x.dataset.auto = '1';
+    });
+    q('vlista').appendChild(el);
+    calcular();
+    return el;
+  }
+  function autoVj(it, cambio) {
+    const dia = q('vfecha').value || hoy();
+    const pl = it.querySelector('[data-k=placa]'), ch = it.querySelector('[data-k=chofer]');
+    const [de, a, buscar] = cambio === 'chofer' ? [ch, pl, placaDeChofer] : [pl, ch, choferDePlaca];
+    // Manda lo último que se cambió: la placa pone a su chofer y el chofer pone su camión. Si no se sabe,
+    // lo que se había puesto solo (o copiado de arriba) se quita; lo escrito a mano se deja.
+    const v = buscar(de.value, dia);
+    if (v) { a.value = v; a.dataset.auto = '1'; }
+    else if (a.dataset.auto) { a.value = ''; delete a.dataset.auto; }
+  }
+  // "Del folio 14863 al 14894" → 32 renglones (los vacíos de arriba se reutilizan)
+  function rangoViajes() {
+    const a = parseInt(q('vdel').value, 10), b = parseInt(q('val').value, 10);
+    if (!(a > 0 && b >= a)) return aviso('Escribe el primer y el último folio (el último debe ser mayor o igual).', 'err');
+    if (b - a + 1 > 200) return aviso('Son demasiados folios para una sola captura (máximo 200).', 'err');
+    $$('#c-vlista .item').forEach(el => { if (!el.querySelector('[data-k=folio]').value.trim()) el.remove(); });
+    for (let f = a; f <= b; f++) addViaje({ folio:String(f) });
+    q('vdel').value = q('val').value = '';
+  }
+  function recolectarViajes() {
+    return {
+      id: ID, fecha: q('vfecha').value, material: INSUMO,
+      procedencia: q('vproc').value.trim(), nota: q('vnota').value.trim(),
+      viajes: $$('#c-vlista .item').map(el => ({
+        folio:  el.querySelector('[data-k=folio]').value.trim(),
+        m3:     num(el.querySelector('[data-k=m3]').value),
+        placa:  el.querySelector('[data-k=placa]').value.trim().toUpperCase(),
+        chofer: el.querySelector('[data-k=chofer]').value.trim().toUpperCase(),
+      })).filter(v => v.folio || v.placa || v.chofer || v.m3 !== (AGR_CAT.find(m => m.material === INSUMO)?.m3_por_viaje ?? 14)),
+    };
+  }
+  function erroresViajes(c) {
+    const e = [];
+    if (!c.fecha) e.push('Falta la fecha');
+    else if (c.fecha > hoy()) e.push('La fecha es de un día que todavía no pasa');
+    if (!c.viajes.length) e.push('Agrega al menos un viaje con su folio');
+    c.viajes.forEach((v, i) => {
+      if (!v.folio) e.push(`Viaje ${i + 1}: falta el folio`);
+      if (!(v.m3 > 0 && v.m3 <= 60)) e.push(`Viaje ${i + 1}: revisa los m³`);
+    });
+    const fol = c.viajes.map(v => v.folio).filter(Boolean), rep = [...new Set(fol.filter((f, i) => fol.indexOf(f) !== i))];
+    if (rep.length) e.push('Folio repetido: ' + rep.join(', '));
+    return e;
+  }
+  function calcViajes() {
+    const c = recolectarViajes(), m3 = c.viajes.reduce((s, v) => s + (v.m3 || 0), 0), el = q('vtot');
+    el.className = c.viajes.length ? 'res ok' : 'res';
+    el.innerHTML = c.viajes.length ? `<b>${c.viajes.length} viaje${c.viajes.length === 1 ? '' : 's'}</b> de ${esc(c.material)} · <b>${fmt(m3)} m³</b>` : '';
+  }
+  async function enviarViajes() {
+    const c = recolectarViajes(), e = erroresViajes(c);
+    if (e.length) return aviso('Falta completar:<br>• ' + e.slice(0, 8).join('<br>• ') + (e.length > 8 ? `<br>…y ${e.length - 8} más` : ''), 'err', 8000);
+    const m3 = c.viajes.reduce((s, v) => s + v.m3, 0);
+    if (!confirm(`¿Guardar estos viajes?\n\n${c.viajes.length} viaje(s) de ${c.material} · ${fmt(m3)} m³\n${fLarga(c.fecha)}${c.procedencia ? '\n' + c.procedencia : ''}`)) return;
+    const btn = q('send');
+    btn.disabled = true; btn.textContent = 'Guardando…';
+    try {
+      const j = await api({ action:'agregados_viajes', captura:c });
+      const hist = LSc.get('hist', []);
+      hist.unshift({ id:`${j.viajes} viaje${j.viajes === 1 ? '' : 's'}`, fecha:c.fecha, insumo:c.material, m3:j.m3, proveedor:c.procedencia, agr:true });
+      LSc.set('hist', hist.slice(0, 15));
+      pintarHist();
+      aviso(`✓ Guardados ${j.viajes} viaje(s) de ${esc(c.material)}`, 'ok', 5000);
+      limpiar(false);
+    } catch(err) {
+      aviso('No se pudo guardar: ' + esc(err.message) + '<br>No se borró nada; vuelve a intentar.', 'err', 8000);
+    } finally {
+      btn.disabled = false; pintarInsumo();
+    }
+  }
+
+  // ── Viajes desde un Excel (como "control agregados"): uno o varios bloques con encabezado
+  //    N° · FOLIO · FECHA · MATERIAL · PLACA · M3 · CHOFER; los renglones de totales se saltan ──
+  let XLS = null;                                     // { nombre, grupos:[{fecha, material, viajes:[...]}] }
+  const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  const cargarXlsx = () => window.XLSX ? Promise.resolve() : new Promise((ok, mal) => {
+    const s = document.createElement('script'); s.src = XLSX_URL; s.onload = ok;
+    s.onerror = () => mal(new Error('No se pudo cargar el lector de Excel (¿hay internet?)')); document.head.appendChild(s);
+  });
+  const sinAc = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+  // Fecha de una celda: número de Excel, "24/10/2026" o "2026-10-24"
+  function fechaXls(v) {
+    if (typeof v === 'number' && v > 20000) {
+      const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 864e5);
+      return d.toISOString().slice(0, 10);
+    }
+    const s = String(v ?? '').trim();
+    let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+    m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
+    if (m) return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    return '';
+  }
+  // "GRAVA" → "GRAVA 3/4" si es el único que empieza así
+  function materialXls(t) {
+    const k = sinAc(t);
+    if (!k) return null;
+    const exacto = AGR_CAT.find(m => sinAc(m.material) === k);
+    if (exacto) return exacto.material;
+    const c = AGR_CAT.filter(m => sinAc(m.material).startsWith(k + ' ') || sinAc(m.material).split(' ')[0] === k);
+    return c.length === 1 ? c[0].material : null;
+  }
+
+  async function leerExcel(file) {
+    const res = q('xls-res');
+    if (!file) return;
+    XLS = null;
+    res.innerHTML = '<div class="res">Leyendo el archivo…</div>';
+    try {
+      await cargarXlsx();
+      const wb = XLSX.read(await file.arrayBuffer(), { type:'array' });
+      const filas = [], errores = [];
+      wb.SheetNames.forEach(hoja => {
+        let col = null;
+        XLSX.utils.sheet_to_json(wb.Sheets[hoja], { header:1, raw:true, defval:'' }).forEach((r, i) => {
+          const enc = r.map(c => sinAc(c).replace('³', '3'));
+          if (enc.includes('FOLIO') && enc.includes('FECHA')) {        // encabezado (puede repetirse por bloque)
+            const p = n => enc.indexOf(n);
+            col = { folio:p('FOLIO'), fecha:p('FECHA'), material:p('MATERIAL'), placa:p('PLACA'), m3:p('M3'), chofer:p('CHOFER') };
+            return;
+          }
+          if (!col) return;
+          const v = k => col[k] >= 0 ? r[col[k]] : '';
+          const folio = String(v('folio')).trim(), fechaCelda = v('fecha');
+          if (!folio && fechaCelda === '') return;                     // totales o renglón vacío
+          const donde = `${wb.SheetNames.length > 1 ? hoja + ' ' : ''}renglón ${i + 1}`;
+          const fecha = fechaXls(fechaCelda), material = materialXls(v('material')), m3 = num(v('m3'));
+          if (!fecha) errores.push(`${donde}: la fecha no se entiende`);
+          else if (fecha > hoy()) errores.push(`${donde}: la fecha ${fecha} todavía no pasa`);
+          if (!material) errores.push(`${donde}: el material "${v('material')}" no está en la lista (${AGR_CAT.map(m => m.material).join(', ')})`);
+          if (!(m3 > 0 && m3 <= 60)) errores.push(`${donde}: revisa los m³`);
+          if (!folio) errores.push(`${donde}: falta el folio`);
+          filas.push({ fecha, material, folio, m3, placa:String(v('placa')).toUpperCase().replace(/[^A-Z0-9]/g, ''), chofer:String(v('chofer')).trim().toUpperCase() });
+        });
+      });
+      if (!filas.length) throw new Error('No encontré viajes. El archivo debe tener un encabezado con FOLIO y FECHA (y MATERIAL, PLACA, M3, CHOFER).');
+      const vistos = new Map();
+      filas.forEach(f => { const k = f.material + '|' + f.folio; if (f.folio && vistos.has(k)) errores.push(`Folio ${f.folio} de ${f.material} está dos veces`); vistos.set(k, 1); });
+      const g = new Map();
+      filas.forEach(f => { const k = f.fecha + '|' + f.material; if (!g.has(k)) g.set(k, { fecha:f.fecha, material:f.material, viajes:[] }); g.get(k).viajes.push(f); });
+      const grupos = [...g.values()].sort((a, b) => a.fecha.localeCompare(b.fecha) || String(a.material).localeCompare(String(b.material)));
+      const m3 = l => l.reduce((s, v) => s + v.m3, 0);
+      res.innerHTML = `<div class="hist" style="margin-top:10px">${grupos.map(x => `<div><span><b>${esc(fLarga(x.fecha) || '¿fecha?')}</b> · ${esc(x.material || '¿material?')}<br>
+          <span style="color:var(--muted)">${esc([...new Set(x.viajes.map(v => v.placa || 'sin placa'))].join(', '))}</span></span>
+          <span>${x.viajes.length} viaje${x.viajes.length === 1 ? '' : 's'} · ${fmt(m3(x.viajes))} m³</span></div>`).join('')}</div>
+        <div class="res ${errores.length ? 'err' : 'ok'}">${errores.length
+          ? `Corrige el Excel y vuelve a subirlo:<br>• ${errores.slice(0, 10).map(esc).join('<br>• ')}${errores.length > 10 ? `<br>…y ${errores.length - 10} más` : ''}`
+          : `<b>${filas.length} viajes · ${fmt(m3(filas))} m³</b> en ${grupos.length} día${grupos.length === 1 ? '' : 's'} y material. Revisa y guarda.`}</div>
+        ${errores.length ? '' : '<button class="btn p" type="button" id="c-xls-ok" style="width:100%;margin-top:10px" onclick="Compras.guardarExcel()">Guardar estos viajes</button>'}`;
+      if (!errores.length) XLS = { nombre:file.name, grupos };
+    } catch(e) {
+      res.innerHTML = `<div class="res err">${esc(e.message)}</div>`;
+    }
+  }
+
+  async function guardarExcel() {
+    if (!XLS) return;
+    const b = q('xls-ok'); b.disabled = true; b.textContent = 'Guardando…';
+    let guardados = 0, m3 = 0, omitidos = 0;
+    const malos = [];
+    for (const x of XLS.grupos) {
+      for (let i = 0; i < x.viajes.length; i += 200) {            // de 200 en 200 (límite de una captura)
+        try {
+          const j = await api({ action:'agregados_viajes', captura:{ id:nuevoId(), fecha:x.fecha, material:x.material, procedencia:'',
+            nota:'Excel ' + XLS.nombre, omitirRepetidos:true,
+            viajes:x.viajes.slice(i, i + 200).map(v => ({ folio:v.folio, m3:v.m3, placa:v.placa, chofer:v.chofer })) } });
+          guardados += j.viajes; m3 += j.m3; omitidos += (j.omitidos || []).length;
+        } catch(e) { malos.push(`${fLarga(x.fecha)} · ${x.material}: ${e.message}`); }
+      }
+    }
+    XLS = null;
+    q('xls-res').innerHTML = `<div class="res ${malos.length ? 'err' : 'ok'}">✓ Guardados ${guardados} viaje${guardados === 1 ? '' : 's'} · ${fmt(m3)} m³`
+      + (omitidos ? `<br>${omitidos} ya estaban capturados y no se repitieron` : '')
+      + (malos.length ? `<br>No se guardaron:<br>• ${malos.map(esc).join('<br>• ')}<br>Vuelve a subir el archivo: lo que ya se guardó no se repite.` : '') + '</div>';
+  }
+
+  // En el formato de Entradas_Material
+  function recolectar() {
+    const precio = numP(q('precio').value), modo = q('iva').value;
+    return {
+      id: ID, fecha: q('fecha').value, insumo: INSUMO,
+      cantidad: numP(q('cantidad').value),
+      proveedor: q('proveedor').value.trim(), factura: q('factura').value.trim(),
+      precio_unit_base: precio == null ? null : modo === 'incl' ? precio / (1 + IVA) : precio,
+      iva: modo === 'sin' ? 0 : IVA,
+      flete: numP(q('flete').value) || 0,
+      notas: q('notas').value.trim(),
+    };
+  }
+  function costos(c) {
+    if (c.precio_unit_base == null || !c.cantidad) return null;
+    const ivaL = c.precio_unit_base * c.iva, fleteL = c.flete / c.cantidad;
+    const unit = c.precio_unit_base + ivaL + fleteL;
+    return { ivaL, fleteL, unit, total: unit * c.cantidad };
+  }
+  function errores(c) {
+    const e = [];
+    if (!c.insumo) e.push('Elige qué se compró');
+    if (!c.fecha) e.push('Falta la fecha');
+    else if (c.fecha > hoy()) e.push('La fecha es de un día que todavía no pasa');
+    if (!c.cantidad || c.cantidad <= 0) e.push('Faltan los litros');
+    if (c.precio_unit_base == null) e.push('Falta el precio por litro');
+    if (!c.proveedor) e.push('Falta el proveedor');
+    return e;
+  }
+
+  function calcular() {
+    if (esAgr(INSUMO)) return calcViajes();
+    const c = recolectar(), k = costos(c);
+    q('calc').innerHTML = `
+      <span>Precio por litro sin IVA</span><span>${money(c.precio_unit_base, 4)}</span>
+      <span>IVA por litro</span><span>${k ? money(k.ivaL, 4) : '—'}</span>
+      <span>Flete por litro</span><span>${k ? money(k.fleteL, 4) : '—'}</span>
+      <span class="big">Costo real por litro</span><span class="big">${k ? money(k.unit, 4) : '—'}</span>
+      <span class="big">Total</span><span class="big">${k ? money(k.total) : '—'}</span>`;
+    // Comparación con el total que viene en la factura
+    const fac = numP(q('total_fac').value), el = q('cmp');
+    if (k && fac != null) {
+      const d = k.total - fac;
+      el.className = 'res ' + (Math.abs(d) <= 1 ? 'ok' : 'warn');
+      el.innerHTML = Math.abs(d) <= 1 ? '✓ Coincide con el total de la factura'
+        : `No coincide con la factura: hay ${money(Math.abs(d))} de ${d > 0 ? 'más' : 'menos'}. Revisa el precio, el IVA o el flete.`;
+    } else { el.className = 'res'; el.innerHTML = ''; }
+  }
+
+  function limpiar(preguntar) {
+    if (preguntar && !confirm('¿Borrar lo capturado y empezar una compra nueva?')) return;
+    ID = nuevoId(); INSUMO = '';
+    ['cantidad','proveedor','factura','precio','flete','total_fac','notas','vproc','vnota','vdel','val'].forEach(k => q(k).value = '');
+    q('vlista').innerHTML = '';
+    pintarInsumo();
+    q('iva').value = 'sin';
+    q('fecha').value = q('vfecha').value = hoy();
+    calcular();
+    window.scrollTo(0, 0);
+  }
+
+  async function enviar() {
+    if (esAgr(INSUMO)) return enviarViajes();
+    const c = recolectar(), k = costos(c), e = errores(c);
+    if (e.length) return aviso('Falta completar:<br>• ' + e.join('<br>• '), 'err', 7000);
+    if (!confirm(`¿Guardar esta compra?\n\n${nombreInsumo(c.insumo)} · ${fmt(c.cantidad, 2)} L · ${c.proveedor}\n${fLarga(c.fecha)}\nCosto real: ${money(k.unit, 4)} por litro\nTotal: ${money(k.total)}`)) return;
+    const btn = q('send');
+    btn.disabled = true; btn.textContent = 'Guardando…';
+    try {
+      const j = await api({ action:'compra', compra:c });
+      const hist = LSc.get('hist', []);
+      hist.unshift({ id:j.id_entrada, fecha:c.fecha, insumo:c.insumo, cantidad:c.cantidad, total:k.total, proveedor:c.proveedor });
+      LSc.set('hist', hist.slice(0, 15));
+      pintarHist();
+      aviso(`✓ Guardada como <b>${esc(j.id_entrada)}</b>`, 'ok', 5000);
+      limpiar(false);
+    } catch(err) {
+      aviso('No se pudo guardar: ' + esc(err.message) + '<br>No se borró nada; vuelve a intentar.', 'err', 8000);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Guardar compra';
+    }
+  }
+
+  function pintarHist() {
+    const h = LSc.get('hist', []);
+    q('hist-card').classList.toggle('oculto', !h.length);
+    q('hist').innerHTML = h.map(x => x.agr
+      ? `<div><span><b>${esc(x.id)}</b> · ${esc(x.insumo)}<br>
+          <span style="color:var(--muted)">${x.proveedor ? esc(x.proveedor) + ' · ' : ''}${fLarga(x.fecha)}</span></span><span>${fmt(x.m3)} m³</span></div>`
+      : `<div><span><b>${esc(x.id)}</b> · ${esc(nombreInsumo(x.insumo))} ${fmt(x.cantidad, 2)} L<br>
+          <span style="color:var(--muted)">${esc(x.proveedor)} · ${fLarga(x.fecha)}</span></span><span>${money(x.total)}</span></div>`).join('');
+  }
+
+  return { init, enviar, limpiar, calcular, costos, recolectar, addViaje, rangoViajes, leerExcel, guardarExcel };
+})();
+
+// ══════════════════════════════════════════
+//  CORREGIR (Corregir.gs): lo registrado hace menos de 4 días, con motivo
+// ══════════════════════════════════════════
+const Corregir = (() => {
+  let G = [], ACT = null, cargando = false;
+  // Lápiz (Tabler Icons, MIT): dibujado aquí para que se vea igual en todos los teléfonos
+  const LAPIZ = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg>';
+  const fHora = s => new Date(s).toLocaleString('es-MX', { weekday:'long', day:'numeric', month:'short', hour:'numeric', minute:'2-digit' });
+  const fDia = f => f ? new Date(f + 'T12:00:00').toLocaleDateString('es-MX', { weekday:'short', day:'numeric', month:'short', year:'numeric' }) : '';
+  const estado = (txt, tipo) => { const el = $('#k-estado'); el.className = 'res ' + (txt ? tipo || '' : ''); el.innerHTML = txt || ''; };
+
+  async function cargar() {
+    if (cargando) return;
+    cargando = true;
+    estado('Cargando…');
+    try {
+      const j = await Sesion.api({ action:'corregir_lista' }, 60000);
+      G = j.grupos || [];
+      $('#k-sub').textContent = `Solo lo que se registró hace menos de ${j.dias} días. Cada cambio pide el motivo y queda anotado.`;
+      pintar(j);
+      estado(G.length ? '' : `No hay registros de los últimos ${j.dias} días para corregir.`, G.length ? '' : 'warn');
+    } catch(e) {
+      estado('No se pudo cargar: ' + esc(e.message), 'err');
+    } finally { cargando = false; }
+  }
+
+  function pintar(j) {
+    const pagos = j.pagos_cerrados ? `<div class="card"><h2>Pagos de clientes <span class="u">Tienen candado: para verlos pon tu PIN</span></h2>
+      <button class="btn sm" type="button" onclick="Corregir.abrirPagos()">Abrir con mi PIN</button></div>` : '';
+    $('#k-lista').innerHTML = G.map((g, gi) => `<div class="card"><h2>${esc(g.nombre)}</h2>` +
+      g.items.map((it, ii) => `<div class="kit"><div class="t"><b>${esc(it.titulo)}</b>
+        <small>${esc(fDia(it.fecha))}${it.id ? ' · ' + esc(it.id) : ''}</small>
+        <small>Se puede corregir hasta el ${esc(fHora(it.vence))}</small></div>
+        <button class="btn sm kbtn" type="button" onclick="Corregir.abrir(${gi},${ii})">${LAPIZ}Corregir</button></div>`).join('') + '</div>').join('') + pagos;
+  }
+
+  async function abrirPagos() {
+    if (await Sesion.pedirPin()) cargar();
+  }
+
+  function abrir(gi, ii) {
+    const g = G[gi], it = g.items[ii];
+    ACT = { g, it };
+    $('#k-dtit').textContent = 'Corregir · ' + g.nombre;
+    $('#k-dsub').innerHTML = esc(it.titulo) + ' · ' + esc(fDia(it.fecha)) + (it.ver && it.ver.length
+      ? '<br>' + it.ver.map(v => `${esc(v.n)}: <b>${esc(typeof v.v === 'number' ? fmt(v.v, 2) : v.v)}</b>`).join(' · ') + ' (lo calcula el Sheets)' : '');
+    $('#k-campos').innerHTML = it.campos.map((c, i) => {
+      const v = c.v == null ? '' : String(c.v), id = 'k-c' + i;
+      const lab = `<label for="${id}">${esc(c.n)}${c.req ? '' : ' <span style="opacity:.7">(opcional)</span>'}</label>`;
+      if (c.t === 'sel') return `<div class="f">${lab}<select id="${id}">${c.o.map(o =>
+        `<option value="${esc(o)}"${String(o) === v ? ' selected' : ''}>${esc(o === '' ? '—' : o === '0.16' ? '16%' : o === '0' ? 'Sin IVA' : o)}</option>`).join('')}</select></div>`;
+      if (c.t === 'fecha') return `<div class="f">${lab}<input id="${id}" type="date" value="${esc(v)}" max="${hoy()}"></div>`;
+      if (c.t === 'num') return `<div class="f">${lab}<input id="${id}" inputmode="decimal" value="${esc(v)}"></div>`;
+      return `<div class="f">${lab}<input id="${id}" value="${esc(v)}"></div>`;
+    }).join('');
+    $('#k-motivo').value = '';
+    $('#k-derr').className = 'res'; $('#k-derr').textContent = '';
+    $('#k-dlg').classList.remove('oculto');
+    const pri = $('#k-c0'); if (pri) pri.focus();
+  }
+
+  function cerrar() { $('#k-dlg').classList.add('oculto'); ACT = null; }
+
+  // Solo lo que cambió (los números se comparan como número: "10" = "10.0")
+  function cambios() {
+    const out = {};
+    ACT.it.campos.forEach((c, i) => {
+      let x = $('#k-c' + i).value.trim();
+      const antes = c.v == null ? '' : String(c.v);
+      if (c.t === 'num') {
+        x = x.replace(/[\s,$]/g, '');
+        if (x === '' && antes === '') return;
+        if (x !== '' && antes !== '' && Number(x) === Number(antes)) return;
+      } else if (x === antes) return;
+      out[c.k] = x;
+    });
+    return out;
+  }
+
+  async function guardar() {
+    if (!ACT) return;
+    const err = t => { $('#k-derr').className = 'res err'; $('#k-derr').textContent = t; };
+    const ch = cambios(), motivo = $('#k-motivo').value.trim();
+    if (!Object.keys(ch).length) return err('No cambiaste ningún dato.');
+    if (!motivo) { $('#k-motivo').focus(); return err('Escribe el motivo del cambio.'); }
+    const b = $('#k-guardar'); b.disabled = true; b.textContent = 'Guardando…';
+    try {
+      const { g, it } = ACT;
+      const j = await Sesion.api({ action:'corregir_guardar', tipo:g.tipo, fila:it.fila, id:it.id, fecha:it.fecha, cambios:ch, motivo }, 60000);
+      cerrar();
+      aviso(`✓ Guardado (${j.cambios} dato${j.cambios === 1 ? '' : 's'})`, 'ok', 4000);
+      cargar();
+    } catch(e) {
+      err('No se guardó: ' + e.message);
+    } finally { b.disabled = false; b.textContent = 'Guardar cambio'; }
+  }
+
+  return { cargar, abrir, cerrar, guardar, abrirPagos };
+})();
+
+// ══════════════════════════════════════════
+//  PESTAÑAS
+// ══════════════════════════════════════════
+let TAB = '';
+const TITULOS = { registro:'Registro de planta', compras:'Compras', corregir:'Corregir registros' };
+function verTab(t) {
+  TAB = t;
+  ['registro', 'compras', 'corregir'].forEach(k => {
+    $('#t-' + k).classList.toggle('oculto', k !== t);
+    const bar = $('#bar-' + k); if (bar) bar.classList.toggle('oculto', k !== t);
+  });
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('#h-tit').textContent = document.title = TITULOS[t];
+  $('#b-nuevo').classList.toggle('oculto', t === 'corregir');
+  try { history.replaceState(null, '', t === 'registro' ? location.pathname : '?tab=' + t); } catch(e) {}
+  window.scrollTo(0, 0);
+  if (t === 'corregir') Corregir.cargar();
+}
+function nuevoActual() { TAB === 'compras' ? Compras.limpiar(true) : nuevoReporte(true); }
+
+// ══════════════════════════════════════════
+//  INICIO
+// ══════════════════════════════════════════
+// Cada pestaña según los permisos del perfil (Usuarios → Permisos por perfil)
+// Lista de materiales (arena, grava…). Sin señal se usa la última que se bajó
+async function cargarCatalogoAgr() {
+  AGR_CAT = LS.get('agr_cat', AGR_DEF);
+  try {
+    const j = await Sesion.api({ action:'agregados_catalogo' }, 8000);
+    if (Array.isArray(j.materiales) && j.materiales.length) { AGR_CAT = j.materiales; LS.set('agr_cat', AGR_CAT); }
+  } catch(e) {}
+}
+// Placas y choferes para los desplegables de los viajes de arena y grava (se puede escribir otro).
+// No detiene la página: primero lo guardado, luego lo nuevo cuando llegue.
+let LISTAS_VJ = null;
+const claveCh = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+const clavePl = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+// Lo último de "Camiones del día" de cada chofer, con fecha igual o anterior al día del viaje
+function asignadosAl(dia) {
+  const u = {};
+  (LISTAS_VJ?.camiones || []).forEach(a => { const k = claveCh(a.chofer); if (a.fecha <= dia && (!u[k] || u[k].fecha <= a.fecha)) u[k] = a; });
+  return u;
+}
+// Camión de un chofer ese día: Camiones del día; si nunca se le ha guardado, la placa de su última nota
+function placaDeChofer(chofer, dia) {
+  const k = claveCh(chofer);
+  if (!k || !LISTAS_VJ) return '';
+  const a = asignadosAl(dia)[k];
+  if (a) return a.placa || '';
+  return Object.entries(LISTAS_VJ.ultimaPlaca || {}).find(([n]) => claveCh(n) === k)?.[1].placa || '';
+}
+// Chofer de un camión ese día (solo si es uno solo)
+function choferDePlaca(placa, dia) {
+  const p = clavePl(placa);
+  if (!p || !LISTAS_VJ) return '';
+  const asig = asignadosAl(dia);
+  let t = Object.values(asig).filter(a => clavePl(a.placa) === p).map(a => a.chofer);
+  if (!t.length) t = Object.entries(LISTAS_VJ.ultimaPlaca || {}).filter(([n, u]) => !asig[claveCh(n)] && clavePl(u.placa) === p).map(([n]) => n);
+  return t.length === 1 ? t[0] : '';
+}
+function pintarListasVj(c) {
+  if (!c) return;
+  LISTAS_VJ = c;
+  const op = (v, t) => `<option value="${esc(v)}"${t ? ` label="${esc(v + ' · ' + t)}"` : ''}></option>`;
+  $('#dl-placas').innerHTML = (c.placas || []).map(p => op(p.placa, p.descripcion)).join('');
+  $('#dl-choferes').innerHTML = (c.choferes || []).map(ch => op(ch)).join('');
+}
+async function cargarListasVj() {
+  pintarListasVj(LS.get('agr_vj', null));
+  try {
+    const j = await Sesion.api({ action:'agregados_catalogo', viajes:true }, 30000);
+    if (Array.isArray(j.placas)) {
+      const c = { placas:j.placas, choferes:j.choferes || [], camiones:j.camiones || [], ultimaPlaca:j.ultimaPlaca || {} };
+      LS.set('agr_vj', c); pintarListasVj(c);
+    }
+  } catch(e) {}
+}
+
+Sesion.requerir('registro').then(async s => {
+  SES = s;
+  $('#h-op').textContent = s.nombre;
+  const per = s.permisos || ['registro'];
+  const puedeR = per.includes('registro'), puedeC = per.includes('compras'), puedeK = per.includes('corregir_planta');
+  await cargarCatalogoAgr();
+  if (puedeR) {
+    construir();
+    llenar(LS.get('borrador', null) || { fecha: hoy() });
+    pintarPendientes();
+    reintentarPendientes();
+    window.addEventListener('online', reintentarPendientes);
+  }
+  if (puedeC) { Compras.init(); cargarListasVj(); }
+  const tabs = { registro:puedeR, compras:puedeC, corregir:puedeK };
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('oculto', !tabs[b.dataset.t]));
+  $('#tabs').classList.toggle('oculto', Object.values(tabs).filter(Boolean).length < 2);
+  const pedida = new URLSearchParams(location.search).get('tab');
+  verTab(tabs[pedida] ? pedida : ['registro', 'compras', 'corregir'].find(k => tabs[k]) || 'registro');
+}).catch(e => aviso('No se pudo revisar la sesión: ' + e.message, 'err', 10000));
+</script>
+</body>
+</html>

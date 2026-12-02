@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" href="icono.png">
+<link rel="apple-touch-icon" href="icono.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F7931E">
+<title>Usuarios</title>
+<style>
+:root{--bg:#f3f3f0;--card:#fff;--bd:#d9d9d3;--text:#1a1a1a;--muted:#66665f;--amb:#d97706;--amb-bg:#fff6e5;
+  --ok:#15803d;--ok-bg:#eaf8ef;--warn:#9a4a06;--warn-bg:#fff1dc;--err:#b91c1c;--err-bg:#fdeaea;--in:#fbfbf9}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0b0b;--card:#151515;--bd:#2c2c2c;--text:#e8e8e8;--muted:#8d8d86;--amb:#f59e0b;--amb-bg:#2a1f08;
+  --ok:#4ade80;--ok-bg:#0f2417;--warn:#fbbf24;--warn-bg:#2a2108;--err:#f87171;--err-bg:#2a1010;--in:#0f0f0f}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.4;padding-bottom:40px}
+header{background:var(--card);border-bottom:3px solid var(--amb);padding:12px 16px;position:sticky;top:0;z-index:10}
+header .in{max-width:640px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header h1{font-size:17px}
+header small{display:block;color:var(--muted);font-size:12px}
+main{max-width:640px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px}
+.card h2{font-size:16px;margin-bottom:10px}
+.card h2 .u{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--in);color:var(--text);min-width:0}
+input:focus,select:focus{outline:2px solid var(--amb);outline-offset:0;border-color:var(--amb)}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media (max-width:520px){.g3{grid-template-columns:1fr 1fr}.g3>div:first-child{grid-column:1/-1}}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.btn{font:inherit;font-size:15px;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--text);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.p{background:var(--amb);border-color:var(--amb);color:#000}
+.btn.sm{font-size:13px;padding:7px 10px}
+.btn:disabled{opacity:.5;cursor:default}
+.fila-btn{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.res{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:14px}
+.res:empty{display:none}
+.res.ok{background:var(--ok-bg);color:var(--ok)}
+.res.err{background:var(--err-bg);color:var(--err)}
+.clave{margin-top:10px;padding:12px;border-radius:8px;background:var(--amb-bg);border:1px dashed var(--amb)}
+.clave b{font-family:ui-monospace,Consolas,monospace;font-size:20px;letter-spacing:.05em;user-select:all}
+.clave small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.u-item{border-top:1px solid var(--bd);padding:12px 0}
+.u-item:first-child{border-top:none;padding-top:0}
+.u-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.u-top b{font-size:16px}
+.u-top .id{color:var(--muted);font-size:13px}
+.meta{font-size:12px;color:var(--muted);margin-top:2px}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;background:var(--bg);border:1px solid var(--bd)}
+.tag.off{color:var(--err);border-color:var(--err)}
+.tag.yo{color:var(--amb);border-color:var(--amb)}
+.edit{margin-top:10px;padding:10px;border-radius:8px;background:var(--bg)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px;color:var(--text)}
+.chk input{width:20px;height:20px;accent-color:var(--amb)}
+.oculto{display:none}
+.mx{overflow-x:auto;margin:0 -4px}
+.mx table{border-collapse:collapse;width:100%;font-size:13px}
+.mx th,.mx td{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:center;white-space:nowrap}
+.mx th{font-size:11px;color:var(--muted);font-weight:600;white-space:normal;line-height:1.2;vertical-align:bottom}
+.mx th:first-child,.mx td:first-child{text-align:left}
+.mx td input[type=checkbox]{width:20px;height:20px;accent-color:var(--amb)}
+.mx td input[type=text],.mx td input[type=number]{font-size:14px;padding:6px 7px}
+.mx td input[type=number]{width:62px}
+.mx td input[type=text]{min-width:120px}
+.mx .fijo td{color:var(--muted)}
+.mx .quitar{background:none;border:none;color:var(--err);cursor:pointer;font-size:16px}
+.nuevo-pf{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+.nuevo-pf>div{flex:1;min-width:140px}
+</style>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<header><div class="in">
+  <div><h1>Usuarios</h1><small id="h-op">—</small></div>
+  <div style="display:flex;gap:6px">
+  </div>
+</div></header>
+
+<main>
+  <!-- AGREGAR -->
+  <div class="card">
+    <h2>Agregar persona <span class="u">se le crea una contraseña inicial que se muestra una sola vez</span></h2>
+    <div class="g3">
+      <div><label>Nombre</label><input id="n-nombre" placeholder="Ej. Juan Pérez" oninput="sugerirUsuario()"></div>
+      <div><label>Usuario (para entrar)</label><input id="n-usuario" autocapitalize="none" spellcheck="false" placeholder="ej. juan"></div>
+      <div><label>Perfil</label><select id="n-perfil"></select></div>
+    </div>
+    <div class="hint" id="n-desc"></div>
+    <div class="fila-btn"><button class="btn p" id="b-agregar" onclick="agregar()">Agregar</button></div>
+    <div class="res" id="r-agregar"></div>
+    <div id="c-agregar"></div>
+  </div>
+
+  <!-- LISTA -->
+  <div class="card">
+    <h2>Personas con acceso</h2>
+    <div id="lista"><div class="hint">Cargando…</div></div>
+  </div>
+
+  <!-- CANDADOS (Candados.gs) -->
+  <div class="card">
+    <h2>Candados <span class="u" id="cd-sub">qué partes piden el PIN de cada quien al abrirlas</span></h2>
+    <div id="cd"><div class="hint">Cargando…</div></div>
+  </div>
+
+  <!-- PERMISOS POR PERFIL -->
+  <div class="card">
+    <h2>Permisos por perfil <span class="u" id="pm-sub">qué puede ver y hacer cada perfil</span></h2>
+    <div id="pm"><div class="hint">Cargando…</div></div>
+  </div>
+</main>
+
+<script src="sesion.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let LISTA = [], PERFILES = [], EDITANDO = null;
+let PM = { permisos:[], perfiles:[], editable:false };      // permisos por perfil (servidor)
+let PM_EDIT = [];                                           // copia que se está editando (sin el desarrollador)
+
+// "Incluye: Panel de control, Registro de planta…" según los permisos del perfil
+function descPerfil(clave) {
+  const p = PM.perfiles.find(x => x.clave === clave);
+  if (!p) return '';
+  const n = PM.permisos.filter(x => p.permisos.includes(x.clave)).map(x => x.nombre);
+  return n.length ? 'Incluye: ' + n.join(', ') + '.' : 'Este perfil no tiene ningún permiso.';
+}
+
+function res(id, txt, tipo = 'err') { const el = $('#'+id); el.className = 'res ' + (txt ? tipo : ''); el.textContent = txt || ''; }
+const fAcceso = iso => iso ? new Date(iso).toLocaleString('es-MX', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : 'nunca ha entrado';
+
+// Usuario sugerido a partir del nombre: "Juan Pérez" → "juan"
+function sugerirUsuario() {
+  const u = $('#n-usuario');
+  if (u.dataset.tocado) return;
+  u.value = $('#n-nombre').value.trim().split(/\s+/)[0].normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9._-]/g, '');
+}
+
+// Contraseña recién creada: se muestra una vez para dársela a la persona
+function tarjetaClave(usuario, clave) {
+  return `<div class="clave">Usuario <b>${esc(usuario)}</b> · contraseña <b>${esc(clave)}</b>
+    <small>Cópiala y dásela ahora; después ya no se puede ver. Si quiere, la cambia desde el menú.</small>
+    <div class="fila-btn"><button class="btn sm" data-u="${esc(usuario)}" data-c="${esc(clave)}" onclick="copiar(this)">Copiar</button></div></div>`;
+}
+// Los botones leen el usuario de su bloque (data-u), no de texto dentro del onclick
+const idDe = el => el.closest('[data-u]').dataset.u;
+async function copiar(b) {
+  const t = `Planta de Asfalto\n${location.origin}\nUsuario: ${b.dataset.u}\nContraseña: ${b.dataset.c}`;
+  try { await navigator.clipboard.writeText(t); b.textContent = '✓ Copiado'; } catch(e) { prompt('Copia este texto:', t); }
+}
+
+// ── Cargar y pintar ────────────────────────
+async function cargar() {
+  try {
+    const [j, p] = await Promise.all([Sesion.api({ action:'usuarios_listar' }), Sesion.api({ action:'perfiles_listar' })]);
+    LISTA = j.usuarios; PERFILES = j.perfiles; PM = p;
+    const prev = $('#n-perfil').value;
+    $('#n-perfil').innerHTML = PERFILES.map(x => `<option value="${esc(x.clave)}">${esc(x.nombre)}</option>`).join('');
+    $('#n-perfil').value = PERFILES.some(x => x.clave === prev) ? prev : (PERFILES.find(x => x.clave === 'operador') || PERFILES[PERFILES.length - 1] || {}).clave;
+    $('#n-desc').textContent = descPerfil($('#n-perfil').value);
+    pintar();
+    PM_EDIT = PM.perfiles.filter(x => x.clave !== 'desarrollador').map(x => ({ ...x, permisos:[...x.permisos] }));
+    pintarPermisos();
+    pintarCandados();
+  } catch(e) { $('#lista').innerHTML = `<div class="res err">${esc(e.message)}</div>`; }
+}
+
+function pintar() {
+  const orden = c => { const i = PM.perfiles.findIndex(x => x.clave === c); return i < 0 ? 99 : i; };
+  const l = [...LISTA].sort((a,b) => (b.activo - a.activo) || (orden(a.perfil) - orden(b.perfil)) || a.nombre.localeCompare(b.nombre));
+  $('#lista').innerHTML = l.length ? l.map(u => `
+    <div class="u-item" data-u="${esc(u.usuario)}">
+      <div class="u-top">
+        <div><b>${esc(u.nombre)}</b> <span class="id">${esc(u.usuario)}</span>
+          <div class="meta">${esc(u.perfil_nombre || u.perfil)} · ${u.con_contrasena ? 'último acceso: ' + fAcceso(u.ultimo_acceso) : 'sin contraseña todavía'}${u.con_pin ? ' · tiene PIN' : ''}</div></div>
+        <div>${u.soy_yo ? '<span class="tag yo">Tú</span> ' : ''}${u.activo ? '' : '<span class="tag off">Sin acceso</span>'}</div>
+      </div>
+      ${u.editable ? `<div class="fila-btn">
+        <button class="btn sm" onclick="editar(idDe(this))">Editar</button>
+        ${u.soy_yo ? '' : `<button class="btn sm" onclick="restablecer(idDe(this), this)">${u.con_contrasena ? 'Restablecer contraseña' : 'Crear contraseña'}</button>`}
+        ${u.soy_yo || !u.con_pin ? '' : `<button class="btn sm" onclick="quitarPin(idDe(this), this)">Quitar PIN</button>`}
+      </div>` : '<div class="meta">Solo un desarrollador puede modificarlo.</div>'}
+      ${EDITANDO === u.usuario ? formEditar(u) : ''}
+      <div data-k="out"></div>
+    </div>`).join('') : '<div class="hint">Todavía no hay usuarios.</div>';
+}
+
+function formEditar(u) {
+  return `<div class="edit">
+    <div class="g3">
+      <div><label>Nombre</label><input data-k="nombre" value="${esc(u.nombre)}"></div>
+      <div><label>Usuario</label><input value="${esc(u.usuario)}" disabled></div>
+      <div><label>Perfil</label><select data-k="perfil" ${u.soy_yo ? 'disabled' : ''}>
+        ${PERFILES.map(p => `<option value="${esc(p.clave)}" ${p.clave===u.perfil?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select></div>
+    </div>
+    <label class="chk"><input type="checkbox" data-k="activo" ${u.activo ? 'checked' : ''} ${u.soy_yo ? 'disabled' : ''}> Tiene acceso</label>
+    ${u.soy_yo ? '<div class="hint">No puedes cambiar tu propio perfil ni quitarte el acceso.</div>' : ''}
+    <div class="fila-btn">
+      <button class="btn p sm" onclick="guardar(idDe(this), this)">Guardar</button>
+      <button class="btn sm" onclick="EDITANDO=null; pintar()">Cancelar</button>
+    </div>
+  </div>`;
+}
+function editar(id) { EDITANDO = EDITANDO === id ? null : id; pintar(); }
+
+// ── Acciones ───────────────────────────────
+async function agregar() {
+  const datos = { nuevo:true, nombre:$('#n-nombre').value.trim(), usuario:$('#n-usuario').value.trim().toLowerCase(), perfil:$('#n-perfil').value };
+  if (!datos.nombre || !datos.usuario) return res('r-agregar', 'Escribe el nombre y el usuario');
+  const b = $('#b-agregar'); b.disabled = true; res('r-agregar', ''); $('#c-agregar').innerHTML = '';
+  try {
+    const j = await Sesion.api({ action:'usuario_guardar', datos });
+    $('#c-agregar').innerHTML = tarjetaClave(j.usuario, j.contrasena);
+    $('#n-nombre').value = ''; $('#n-usuario').value = ''; delete $('#n-usuario').dataset.tocado;
+    await cargar();
+  } catch(e) { res('r-agregar', e.message); }
+  finally { b.disabled = false; }
+}
+
+async function guardar(id, b) {
+  const box = document.querySelector(`.u-item[data-u="${CSS.escape(id)}"]`);
+  const u = LISTA.find(x => x.usuario === id);
+  const datos = { usuario:id, nombre:box.querySelector('[data-k=nombre]').value.trim(),
+                  perfil:box.querySelector('[data-k=perfil]').value, activo:box.querySelector('[data-k=activo]').checked };
+  if (!datos.activo && u.activo && !confirm(`¿Quitarle el acceso a ${u.nombre}? Ya no podrá entrar.`)) return;
+  b.disabled = true;
+  try {
+    await Sesion.api({ action:'usuario_guardar', datos });
+    EDITANDO = null;
+    await cargar();
+    mostrarEn(id, `<div class="res ok">✓ Guardado</div>`);
+  } catch(e) { b.disabled = false; mostrarEn(id, `<div class="res err">${esc(e.message)}</div>`); }
+}
+
+async function restablecer(id, b) {
+  const u = LISTA.find(x => x.usuario === id);
+  if (u.con_contrasena && !confirm(`¿Darle una contraseña nueva a ${u.nombre}? La que tiene dejará de funcionar.`)) return;
+  b.disabled = true;
+  try {
+    const j = await Sesion.api({ action:'usuario_restablecer', usuario:id });
+    await cargar();
+    mostrarEn(id, tarjetaClave(j.usuario, j.contrasena));
+  } catch(e) { b.disabled = false; mostrarEn(id, `<div class="res err">${esc(e.message)}</div>`); }
+}
+// Olvidó su PIN: se le quita y lo vuelve a crear con su contraseña la próxima vez que abra algo con candado
+async function quitarPin(id, b) {
+  const u = LISTA.find(x => x.usuario === id);
+  if (!confirm(`¿Quitarle el PIN a ${u.nombre}? Lo vuelve a crear con su contraseña la próxima vez que abra algo con candado.`)) return;
+  b.disabled = true;
+  try {
+    await Sesion.api({ action:'pin_quitar', usuario:id });
+    await cargar();
+    mostrarEn(id, '<div class="res ok">✓ PIN quitado</div>');
+  } catch(e) { b.disabled = false; mostrarEn(id, `<div class="res err">${esc(e.message)}</div>`); }
+}
+function mostrarEn(id, html) {
+  const el = document.querySelector(`.u-item[data-u="${CSS.escape(id)}"] [data-k=out]`);
+  if (el) el.innerHTML = html;
+}
+
+// ── Permisos por perfil ────────────────────
+// Tabla perfiles × permisos. Solo el desarrollador la edita; el perfil desarrollador siempre tiene todo.
+function pintarPermisos() {
+  const ed = PM.editable, dis = ed ? '' : 'disabled';
+  const dev = PM.perfiles.find(x => x.clave === 'desarrollador');
+  const cab = PM.permisos.map(x => `<th title="${esc(x.desc)}">${esc(x.nombre)}</th>`).join('');
+  const filaDev = dev ? `<tr class="fijo"><td><b>${esc(dev.nombre)}</b><br><small>siempre tiene todo</small></td>
+      ${PM.permisos.map(() => '<td><input type="checkbox" checked disabled></td>').join('')}
+      <td>${dev.dias}</td><td>${dev.usuarios}</td><td></td></tr>` : '';
+  const filas = PM_EDIT.map((p, i) => `<tr data-i="${i}">
+      <td>${ed ? `<input type="text" data-k="nombre" value="${esc(p.nombre)}">` : `<b>${esc(p.nombre)}</b>`}<br><small style="color:var(--muted)">${esc(p.clave)}</small></td>
+      ${PM.permisos.map(x => `<td><input type="checkbox" data-p="${esc(x.clave)}" ${p.permisos.includes(x.clave) ? 'checked' : ''} ${dis}></td>`).join('')}
+      <td>${ed ? `<input type="number" data-k="dias" min="1" max="90" value="${p.dias}">` : p.dias}</td>
+      <td>${p.usuarios || 0}</td>
+      <td>${ed && !p.usuarios ? `<button class="quitar" title="Quitar perfil" onclick="quitarPerfil(${i})">✕</button>` : ''}</td>
+    </tr>`).join('');
+
+  $('#pm-sub').textContent = ed ? 'qué puede ver y hacer cada perfil · los cambios aplican en menos de un minuto'
+                                : 'qué puede ver y hacer cada perfil · solo el desarrollador puede cambiarlos';
+  $('#pm').innerHTML = `
+    <div class="mx"><table>
+      <thead><tr><th>Perfil</th>${cab}<th>Sesión (días)</th><th>Personas</th><th></th></tr></thead>
+      <tbody>${filaDev}${filas}</tbody>
+    </table></div>
+    <div class="hint">Pasa el mouse sobre cada permiso para ver qué incluye. "Compras" aparece dentro de Registro de planta.
+      Un perfil que tiene personas asignadas no se puede quitar.</div>
+    ${ed ? `
+    <div class="nuevo-pf">
+      <div><label>Perfil nuevo: nombre</label><input id="pf-nombre" placeholder="Ej. Contador" oninput="sugerirClave()"></div>
+      <div><label>Clave</label><input id="pf-clave" placeholder="ej. contador" autocapitalize="none" spellcheck="false"></div>
+      <button class="btn sm" onclick="agregarPerfil()">+ Agregar perfil</button>
+    </div>
+    <div class="fila-btn"><button class="btn p" id="b-permisos" onclick="guardarPermisos()">Guardar permisos</button></div>` : ''}
+    <div class="res" id="r-permisos"></div>`;
+  if (ed) $('#pf-clave').addEventListener('input', e => e.target.dataset.tocado = '1');
+}
+
+// Lo escrito en la tabla → PM_EDIT (para no perder cambios al agregar o quitar filas)
+function leerTabla() {
+  if (!PM.editable) return;
+  document.querySelectorAll('#pm tr[data-i]').forEach(tr => {
+    const p = PM_EDIT[Number(tr.dataset.i)];
+    p.nombre = tr.querySelector('[data-k=nombre]').value.trim();
+    p.dias = Number(tr.querySelector('[data-k=dias]').value);
+    p.permisos = [...tr.querySelectorAll('[data-p]')].filter(c => c.checked).map(c => c.dataset.p);
+  });
+}
+function sugerirClave() {
+  const c = $('#pf-clave');
+  if (c.dataset.tocado) return;
+  c.value = $('#pf-nombre').value.trim().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_-]/g, '').slice(0, 20);
+}
+function agregarPerfil() {
+  leerTabla();
+  const nombre = $('#pf-nombre').value.trim(), clave = $('#pf-clave').value.trim().toLowerCase();
+  if (!nombre || !clave) return res('r-permisos', 'Escribe el nombre y la clave del perfil nuevo');
+  if (!/^[a-z0-9_-]{3,20}$/.test(clave)) return res('r-permisos', 'La clave debe tener de 3 a 20 letras minúsculas o números, sin espacios');
+  if (clave === 'desarrollador' || PM_EDIT.some(p => p.clave === clave)) return res('r-permisos', 'Ya existe un perfil con esa clave');
+  PM_EDIT.push({ clave, nombre, dias:7, permisos:[], usuarios:0 });
+  pintarPermisos();
+  res('r-permisos', 'Palomea sus permisos y dale "Guardar permisos".', 'ok');
+}
+function quitarPerfil(i) {
+  leerTabla();
+  if (!confirm(`¿Quitar el perfil "${PM_EDIT[i].nombre}"?`)) return;
+  PM_EDIT.splice(i, 1);
+  pintarPermisos();
+  res('r-permisos', 'Se quitará al guardar.', 'ok');
+}
+async function guardarPermisos() {
+  leerTabla();
+  const sinNada = PM_EDIT.filter(p => !p.permisos.length && p.usuarios).map(p => p.nombre);
+  if (sinNada.length && !confirm(`${sinNada.join(', ')} quedaría sin ningún permiso: esas personas no podrán ver nada. ¿Guardar de todos modos?`)) return;
+  const b = $('#b-permisos'); b.disabled = true; res('r-permisos', '');
+  try {
+    await Sesion.api({ action:'perfiles_guardar', perfiles:PM_EDIT.map(({ clave, nombre, dias, permisos }) => ({ clave, nombre, dias, permisos })) });
+    await cargar();
+    res('r-permisos', '✓ Permisos guardados. Aplican en menos de un minuto (cada quien los ve al recargar).', 'ok');
+  } catch(e) { b.disabled = false; res('r-permisos', e.message); }
+}
+
+// ── Candados ───────────────────────────────
+// Qué zonas piden el PIN y cuántos minutos sin uso aguanta abierto. Solo el desarrollador lo cambia.
+function pintarCandados() {
+  const c = PM.candados, ed = PM.editable, dis = ed ? '' : 'disabled';
+  if (!c) { $('#cd').innerHTML = '<div class="hint">Falta publicar la nueva versión del Apps Script (Candados.gs).</div>'; return; }
+  $('#cd-sub').textContent = ed ? 'qué partes piden el PIN de cada quien al abrirlas'
+                                : 'qué partes piden el PIN de cada quien al abrirlas · solo el desarrollador puede cambiarlo';
+  $('#cd').innerHTML = `
+    ${c.zonas.map(z => `<label class="chk"><input type="checkbox" data-z="${esc(z.clave)}" ${z.activo ? 'checked' : ''} ${dis}>
+      <span><b>${esc(z.nombre)}</b><br><small style="color:var(--muted)">${esc(z.desc)}</small></span></label>`).join('')}
+    <div style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px">
+      Se cierra solo tras <input type="number" id="cd-min" min="1" max="120" value="${c.minutos}" style="width:70px" ${dis}> minutos sin usarlo
+    </div>
+    <div class="hint">Cada quien crea su PIN (de 4 a 6 números) la primera vez, con su contraseña. Si alguien lo olvida, aquí arriba: "Quitar PIN".</div>
+    ${ed ? '<div class="fila-btn"><button class="btn p" id="b-cd" onclick="guardarCandados()">Guardar candados</button></div>' : ''}
+    <div class="res" id="r-cd"></div>`;
+}
+async function guardarCandados() {
+  const zonas = [...document.querySelectorAll('#cd [data-z]')].filter(x => x.checked).map(x => x.dataset.z);
+  const minutos = Number($('#cd-min').value);
+  if (!(minutos >= 1 && minutos <= 120)) return res('r-cd', 'Los minutos deben ser de 1 a 120');
+  const b = $('#b-cd'); b.disabled = true; res('r-cd', '');
+  try {
+    const j = await Sesion.api({ action:'candados_guardar', candados:{ zonas, minutos } });
+    const s = Sesion.leer(); if (s) { s.candados = { zonas:j.zonas, minutos:j.minutos }; Sesion.guardar(s); }
+    await cargar();
+    res('r-cd', '✓ Candados guardados. Cada quien los ve al volver al menú.', 'ok');
+  } catch(e) { b.disabled = false; res('r-cd', e.message); }
+}
+
+// ── Inicio ─────────────────────────────────
+Sesion.requerir('usuarios').then(s => {
+  $('#h-op').textContent = s.nombre;
+  $('#n-usuario').addEventListener('input', e => e.target.dataset.tocado = '1');
+  $('#n-perfil').addEventListener('change', e => $('#n-desc').textContent = descPerfil(e.target.value));
+  cargar();
+}).catch(e => { $('#lista').innerHTML = `<div class="res err">${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>

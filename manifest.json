@@ -1,0 +1,18 @@
+{
+  "name": "PRUEBA CAO Centauro — Sistema",
+  "short_name": "PRUEBA CAO Centauro",
+  "description": "Planta de asfalto, viajes locales y administración",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111111",
+  "theme_color": "#F7931E",
+  "icons": [
+    {
+      "src": "icono.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
