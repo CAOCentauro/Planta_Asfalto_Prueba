@@ -1565,7 +1565,8 @@ async function pdfCliente(cliente, desde, hasta) {
     let w = html2pdf().set(opc).from(reps[0]).toPdf();
     reps.slice(1).forEach(el => { w = w.get('pdf').then(pdf => pdf.addPage()).from(el).toContainer().toCanvas().toPdf(); });
     const blob = await w.outputPdf('blob');
-    return new File([blob], `Reportes_${nomArchivo(cliente)}_${idsArch(ids[0])}_a_${idsArch(ids[ids.length-1])}.pdf`, { type:'application/pdf' });
+    const rango = idsArch(ids[0]) + (ids.length > 1 ? '_a_' + idsArch(ids[ids.length-1]) : '');
+    return new File([blob], `Reportes_${nomArchivo(cliente)}_${rango}.pdf`, { type:'application/pdf' });
   });
 }
 
